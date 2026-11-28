@@ -3,8 +3,9 @@
 Capstone project for the Forward Deployed AI Engineering course: an AI-assisted customer-support system for
 CloudServe Solutions, a fictional client.
 
-**Status:** setup stage. The six components (ingest, classify, retrieve, route, generate, validate) and the
-evaluation harness are added during the build, and this README is updated as each one lands.
+**Status:** build in progress. Ingest and the knowledge-base search index are working; classification,
+retrieval, routing, generation, validation and the evaluation harness are being added, and this README is
+updated as each one lands.
 
 ## What you need
 
@@ -63,13 +64,34 @@ python -m scripts.list_models
 Providers retire models: Groq shut down `llama-3.1-8b-instant` on 16 August 2026, which is why the default
 is now `openai/gpt-oss-20b`.
 
+## Check that tickets load
+
+```bash
+python -m scripts.show_ingest
+```
+
+Prints how many tickets loaded from each channel, anything that had to be repaired, and one normalised
+ticket from each of the four channels. Add `--file path/to/tickets.json` to check another file.
+
+## Build the search index
+
+```bash
+python -m scripts.build_index
+```
+
+The first run downloads the embedding model (about 80 MB, once) and builds the index of the 29 articles in
+`storage/chroma`, which takes under a minute. Later runs reuse both, and the index rebuilds itself if the
+articles change. The script then shows the three closest passages for a few sample questions; try your own
+with `--query "your question"`.
+
 ## Run the tests
 
 ```bash
 python -m pytest
 ```
 
-The tests never call the model provider, so they run without an API key.
+The tests never call the model provider or download the embedding model, so they run offline and without
+an API key.
 
 ## Project layout
 
@@ -81,9 +103,15 @@ requirements.txt     every dependency pinned (generated from requirements.in)
 src/                 application code
   config.py          settings, read from .env
   llm.py             the one place that calls the language model
+  ingest.py          tickets from all four channels into one normalised form
+  corpus.py          the 29 articles, split into citable passages
+  index.py           the search index (embeddings stored in Chroma)
 scripts/
   check_model.py     day-one check that the model provider answers
   list_models.py     lists the models your key can use
+  show_ingest.py     prints one normalised ticket from each channel
+  build_index.py     builds the search index and tries sample questions
+  discovery_stats.py Stage 1 figures (writes docs/discovery/ticket_stats.md)
 prompts/             versioned prompt library (build/ and evaluation/)
 tests/               automated tests, run with python -m pytest
 evaluation/          evaluation harness and dated results (results/)

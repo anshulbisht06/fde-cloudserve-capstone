@@ -38,3 +38,30 @@ section draws on this file.
 - **Chosen:** SQLite through Python's standard library.
 - **Considered:** PostgreSQL.
 - **Why:** nothing to install or run; the setup guide calls it entirely adequate at this scale.
+
+## D-005 Passages: one per article section
+
+- **Chosen:** each article is split at its `## ` headings into four passages (Symptoms, Common causes,
+  Resolution, Notes), each embedded with the article title in front. A passage's ID is
+  `<doc_id>#<section>`, for example `DOC-AUTH-001#resolution`, and citations use these IDs.
+- **Considered:** one passage per whole article; fixed-size chunks of N characters.
+- **Why:** all 29 articles share the same four-section layout, so sections are the natural unit. A whole
+  numbered resolution always stays in one passage (the Dataset Guide warns that splitting a resolution
+  sequence breaks it), while a customer's description of a problem can still match the Symptoms passage
+  directly. Fixed-size chunks would cut steps in half and make citations point at fragments. The longest
+  passage is about 111 words, well inside the embedding model's 256-token limit, so nothing is truncated.
+- **Consequence:** 116 passages. Retrieval can return a whole article by gathering its passages, and every
+  citation resolves to exact article text.
+
+## D-006 Search index: our own embeddings in a persistent Chroma collection
+
+- **Chosen:** the code embeds passages and questions itself with all-MiniLM-L6-v2 (ONNX Runtime, CPU only)
+  and stores the vectors in a Chroma collection on disk, compared by cosine similarity. The collection
+  records a fingerprint of the passages and the model, and is rebuilt automatically when either changes.
+- **Considered:** letting Chroma embed through its own embedding-function setting; an in-memory index
+  rebuilt on every run.
+- **Why:** embedding in our code keeps one model for passages and questions and lets the tests use a small
+  stand-in embedder, so the test suite and CI never download the 80 MB model. CPU only means the same text
+  always gives the same vector, which keeps routing repeatable (A5). The fingerprint means a fresh checkout
+  builds its index on first use without a separate step to remember, and a changed article is never
+  searched through a stale index.
