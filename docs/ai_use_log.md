@@ -14,3 +14,4 @@ This log feeds the AI-use declaration in the report. Fill in the last column you
 | 2026-11-28 | Claude (Anthropic) | Drafted the Stage 1 per-person interview table and the "What nobody said" table from the transcripts and `docs/discovery/ticket_stats.md` | |
 | 2026-11-28 | Claude (Anthropic) | Drafted the "What surprised you" column of Stage 1 section 2, comparing each figure with the interviews and the brief | |
 | 2026-11-28 | Claude (Anthropic) | Drafted Stage 1 section 3: the "Why the two differ" column for the seven highest-effort ticket types (figures checked against the development data) and the six-step table of how Sofia works a ticket; per-step minutes are partly estimates | |
+| 2026-11-28 | Claude (Anthropic) | Drafted Stage 1 section 4: the eight success measures (who watches each, current value, target, confidence) from the brief, the interviews and the development data, and the three sentence-test answers | |
