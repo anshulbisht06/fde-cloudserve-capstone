@@ -52,3 +52,49 @@ and the alternatives considered, are recorded in `docs/decisions.md`. Requiremen
 - Plan-restricted articles are kept and marked `restricted_for_customer` (decision D-009).
 - `Retrieval.passage_ids` is the set of passages handed to the reply; citations must come from it (A6).
 - A search failure returns "nothing found" with the reason instead of stopping the run.
+
+## Routing (`src/routing.py`) — FR-05, FR-06, FR-14, FR-16
+
+Rules in order, first match wins, all deterministic (the same ticket always gets the same decision):
+kill switch → no text → instructions or requests for other customers' data (blocked, an input guardrail) →
+intents that always need a person (security, compliance, feature requests, unclear) → security or legal words
+(a backstop) → refund or dispute demands → performance or database tickets that signal an incident → no
+relevant article → intent confidence below 0.90 → answer automatically. Decisions D-011 to D-013.
+
+- The kill switch is `AUTO_REPLIES_OFF=1` in `.env`, or the file `storage/AUTO_REPLIES_OFF`, checked for every
+  ticket, so creating the file stops automatic replies mid-run without a restart.
+- Every escalation carries a hand-off (`handoff()`): summary, intent and urgency with confidence, articles found,
+  what was uncertain and why it was escalated (FR-09). `queue_order()` puts urgent tickets first (FR-16).
+
+## Generation (`src/generate.py`, prompts in `prompts/build/`) — FR-07
+
+The model (Groq, `openai/gpt-oss-20b`) gets the rules (PR-01) and the ticket between markers with the passages
+and their IDs (PR-02), and answers in JSON: an opening, points each naming its passage, a closing, or
+`can_answer: false`. Code assembles the reply with each point's source, the plan note (D-009), the
+data-location offer (D-012) and the automated-reply label (D-014). An unreadable answer is retried once; a
+model failure becomes a reason and the ticket is escalated.
+
+`src/llm.py` `ModelClient` keeps requests under the free tier (25 a minute, 7,000 tokens a minute), caches
+answers in `storage/llm_cache.db`, turns every error into `ModelUnavailable` with a kind, and pauses calls for a
+minute after three failures in a row so an outage cannot stall the run.
+
+## Validation (`src/validate.py`) — FR-08
+
+Six checks on every draft: injection, citations (A6), grounding, private data, commitments and tone. Any
+failure blocks the reply and the ticket goes to a person with the reason. All results are logged.
+
+## Pipeline and decision log (`src/pipeline.py`, `src/decision_log.py`) — FR-10, FR-13
+
+A LangGraph graph: classify → retrieve → route → generate → validate → send, with branches to escalate. Each
+stage writes a record with the governance framework's fields (decision ID, time, ticket, stage, input summary,
+model and version, prediction and confidence, alternatives, sources and scores, threshold, action, reason,
+guardrail results, prompt version, requirement IDs). An unexpected error on a ticket is logged as an escalation
+and the run continues. The log reconciles exactly with the tickets processed.
+
+## Evaluation harness (`evaluation/harness.py`, `evaluation/metrics.py`) — FR-11, FR-12
+
+`python -m evaluation.harness --input <file> --output <folder>` runs every ticket unattended and writes
+`responses.jsonl`, `escalation_queue.json`, `decisions.db` and `decisions.jsonl`, `metrics.json` and
+`metrics_report.md`: volume, business, technical and governance figures, fairness by tier, fluency, channel,
+region and length, tickets seen against not seen in development, and model usage. First contact resolution is
+counted strictly (D-015).

@@ -60,11 +60,27 @@ CHROMA_PATH = _path("CHROMA_PATH", "./storage/chroma")
 DATABASE_PATH = _path("DATABASE_PATH", "./storage/decisions.db")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL") or "all-MiniLM-L6-v2"
 RETRIEVAL_TOP_K = int(os.getenv("RETRIEVAL_TOP_K") or 5)
-# Passages less similar than this to the ticket are not relevant enough to answer from. A placeholder until it
-# is chosen from the development data (scripts/tune_retrieval.py); set the variable only to experiment.
-RETRIEVAL_MIN_SIMILARITY = float(os.getenv("RETRIEVAL_MIN_SIMILARITY") or 0.35)
+# Passages less similar than this to the ticket are not relevant enough to answer from. Chosen from the
+# development data (docs/build/retrieval_tuning.md, decision D-010); set the variable only to experiment.
+RETRIEVAL_MIN_SIMILARITY = float(os.getenv("RETRIEVAL_MIN_SIMILARITY") or 0.25)
 RETRIEVAL_MAX_ARTICLES = int(os.getenv("RETRIEVAL_MAX_ARTICLES") or 2)
-CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD") or 0.80)
+# Below this intent confidence a ticket goes to a person (decision D-011). Renamed from CONFIDENCE_THRESHOLD, so
+# an old value left in a .env file cannot silently override the chosen one.
+ROUTING_MIN_CONFIDENCE = float(os.getenv("ROUTING_MIN_CONFIDENCE") or 0.90)
+
+# Kill switch (FR-14): automatic replies stop while either is set; every ticket then goes to a person.
+# The file can be created during a run (touch storage/AUTO_REPLIES_OFF) and takes effect at the next ticket.
+AUTO_REPLIES_OFF = (os.getenv("AUTO_REPLIES_OFF") or "").strip().lower() in ("1", "true", "yes", "on")
+KILL_SWITCH_FILE = _path("KILL_SWITCH_FILE", "./storage/AUTO_REPLIES_OFF")
+
+# Calls to the language model (FR-13, NFR-07)
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS") or 20)
+LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES") or 2)
+LLM_REQUESTS_PER_MINUTE = int(os.getenv("LLM_REQUESTS_PER_MINUTE") or 25)    # Groq free tier allows 30
+LLM_TOKENS_PER_MINUTE = int(os.getenv("LLM_TOKENS_PER_MINUTE") or 7000)      # Groq free tier allows 8,000
+LLM_CACHE_PATH = _path("LLM_CACHE_PATH", "./storage/llm_cache.db")
+# Answers used 180 to 330 tokens in the first real run; 700 leaves room and keeps pacing efficient
+GENERATION_MAX_TOKENS = int(os.getenv("GENERATION_MAX_TOKENS") or 700)
 LOG_LEVEL = os.getenv("LOG_LEVEL") or "INFO"
 
 # gpt-oss models think before answering; "low" keeps that short, which saves the daily token allowance

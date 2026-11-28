@@ -1,0 +1,289 @@
+[
+ {
+  "summary": "Business customer via chat: \"We have a problem and need someone to call us urgently.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "security_incident",
+     "confidence": 0.0
+    },
+    {
+     "label": "rate_limit",
+     "confidence": 0.0
+    },
+    {
+     "label": "quota_or_overage",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [
+   "urgent"
+  ],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent; the customer signals urgent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "business",
+   "channel": "chat",
+   "region": "latin_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-17T23:56:00Z",
+  "ticket_id": "VAL-0007",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via chat: \"Following up on my previous message. Any update?\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "authentication_failure",
+     "confidence": 0.0
+    },
+    {
+     "label": "rollback_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "account_access",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-DEPLOY-002",
+    "title": "Rolling back a failed release",
+    "score": 0.2874
+   },
+   {
+    "doc_id": "DOC-INT-002",
+    "title": "Third party monitoring and log forwarding",
+    "score": 0.2745
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "chat",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-03-12T18:15:00Z",
+  "ticket_id": "VAL-0002",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via docs comment: \"nothing is loading properly today. Can someone look into this? kindly check and revert.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "api_key_issue",
+     "confidence": 0.0
+    },
+    {
+     "label": "data_export",
+     "confidence": 0.0
+    },
+    {
+     "label": "performance_degradation",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "docs_comment",
+   "region": "europe",
+   "fluency": "non_fluent"
+  },
+  "received_at": "2026-04-17T12:48:00Z",
+  "ticket_id": "VAL-0003",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via docs comment: \"We need to demonstrate that read access to customer records is logged. I cannot find these events in the audit log.\". Looks like compliance_request (1.00), urgency medium. Escalated because compliance requests always go to a person.",
+  "intent": {
+   "label": "compliance_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "feature_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_key_issue",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.5172,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.3103
+    },
+    {
+     "label": "high",
+     "confidence": 0.1724
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-SEC-003",
+    "title": "Audit logging and compliance evidence",
+    "score": 0.7164
+   },
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.5432
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "compliance requests always go to a person",
+  "customer": {
+   "tier": "standard",
+   "channel": "docs_comment",
+   "region": "europe",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-05-10T23:59:00Z",
+  "ticket_id": "VAL-0009",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via chat: \"Our cursor seems to stop working partway through a long iteration. Is there an expiry we should be handling?\". Looks like api_usage_question (1.00), urgency low. Escalated because a guardrail blocked the reply: a point is not supported by DOC-API-002#resolution: 40% of its words appear there.",
+  "intent": {
+   "label": "api_usage_question",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "unclear_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "database_issue",
+     "confidence": 0.0
+    },
+    {
+     "label": "feature_request",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "low",
+   "confidence": 0.4815,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.4444
+    },
+    {
+     "label": "high",
+     "confidence": 0.0741
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-API-002",
+    "title": "Pagination and handling large result sets",
+    "score": 0.6495
+   },
+   {
+    "doc_id": "DOC-INT-002",
+    "title": "Third party monitoring and log forwarding",
+    "score": 0.3341
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "a guardrail blocked the reply: a point is not supported by DOC-API-002#resolution: 40% of its words appear there",
+  "customer": {
+   "tier": "standard",
+   "channel": "chat",
+   "region": "asia_pacific",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-24T12:07:00Z",
+  "ticket_id": "VAL-0005",
+  "status": "blocked"
+ }
+]

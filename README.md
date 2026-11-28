@@ -3,9 +3,8 @@
 Capstone project for the Forward Deployed AI Engineering course: an AI-assisted customer-support system for
 CloudServe Solutions, a fictional client.
 
-**Status:** build in progress. Ingest, the knowledge-base search index, classification and retrieval are
-working; routing, generation, validation and the evaluation harness are being added, and this README is
-updated as each one lands.
+**Status:** the full chain works: ingest, classification, retrieval, routing, generation, validation, the
+decision log and the evaluation harness.
 
 ## What you need
 
@@ -84,6 +83,35 @@ The first run downloads the embedding model (about 80 MB, once) and builds the i
 articles change. The script then shows the three closest passages for a few sample questions; try your own
 with `--query "your question"`.
 
+## Run the system over a ticket file (the evaluation harness)
+
+```bash
+python -m evaluation.harness --input data/validation_tickets.json --output evaluation/results/validation
+```
+
+One command processes every ticket in the file, unattended, and writes to the output folder:
+
+| File | What it holds |
+|---|---|
+| `metrics_report.md` | the metrics report: volume, business, technical, governance, fairness, seen against new |
+| `metrics.json` | the same figures, exactly |
+| `responses.jsonl` | one line per ticket: the reply sent, or the escalation with its hand-off summary |
+| `escalation_queue.json` | escalated and blocked tickets, urgent first, then oldest |
+| `decisions.db`, `decisions.jsonl` | the decision log (SQLite, and the same as JSON Lines) |
+
+The input can be any ticket file in the same format (a JSON list, or JSON Lines). For a quick check, add
+`--limit 10`. A full run of 80 to 120 tickets takes about 10 to 25 minutes, because calls to the model are paced
+to stay inside Groq's free tier (7,000 tokens a minute); answers are cached in `storage/llm_cache.db`, so
+repeated tickets and reruns are fast and free. Add `--no-cache` to call the model afresh.
+
+Nothing stops a run part-way: a ticket that cannot be answered, an outage of the model provider or an error on
+one ticket each end in a logged escalation. Exit code 0 means the run finished; 2 means the input could not be
+read.
+
+**Kill switch:** to stop all automatic replies at once, set `AUTO_REPLIES_OFF=1` in `.env`, or create the file
+`storage/AUTO_REPLIES_OFF` (it takes effect at the next ticket, even during a run). Every ticket then goes to a
+person. Delete the file, or set the value back to 0, to resume.
+
 ## Measure the classifier and tune retrieval
 
 ```bash
@@ -120,6 +148,15 @@ src/                 application code
   index.py           the search index (embeddings stored in Chroma)
   classify.py        intent and urgency, with confidence
   retrieve.py        the articles relevant enough to answer from
+  routing.py         answer automatically or send to a person, and why
+  generate.py        drafts a reply from the retrieved passages
+  validate.py        guardrails: checks every draft before it is sent
+  pipeline.py        the LangGraph graph that runs one ticket through every step
+  decision_log.py    writes every decision (SQLite and JSON Lines)
+evaluation/          the evaluation harness and its results
+  harness.py         the one command that runs a whole ticket file
+  metrics.py         the metrics report
+  results/           output folders of recorded runs
 scripts/
   check_model.py     day-one check that the model provider answers
   list_models.py     lists the models your key can use
@@ -128,10 +165,9 @@ scripts/
   evaluate_classifier.py  tests the classifier on unseen texts
   tune_retrieval.py  chooses the retrieval threshold from the development data
   discovery_stats.py Stage 1 figures (writes docs/discovery/ticket_stats.md)
-prompts/             versioned prompt library (build/ and evaluation/)
+prompts/             versioned prompt library (build/ holds PR-01 and PR-02)
 tests/               automated tests, run with python -m pytest
-evaluation/          evaluation harness and dated results (results/)
-docs/                architecture notes, design decisions, AI-use log
+docs/                architecture notes, design decisions, AI-use log, build evidence (build/)
 data/                the course datasets (see data/README.md)
 storage/             created at runtime; never committed
 .github/workflows/   continuous integration

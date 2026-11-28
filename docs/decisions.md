@@ -114,3 +114,110 @@ section draws on this file.
   have turned about 22 correct answers per 500 tickets into escalations. The note keeps the reply honest about
   what the customer's plan includes.
 - **Consequence:** FR-04 is rewritten in PRD 1.1, a substantive change for the Stage 5 revision log.
+
+## D-010 Retrieval threshold: 0.25
+
+- **Chosen:** an article is used only if its best passage has a cosine similarity of at least 0.25 to the ticket.
+- **Considered:** 0.16 (just above every off-topic question), 0.39 (the best balance between keeping answerable
+  tickets and dropping unanswerable ones), 0.45 (keeps 97% of correct retrievals).
+- **Why:** from `python -m scripts.tune_retrieval` with the real model (`docs/build/retrieval_tuning.md`). Every
+  off-topic question scored 0.154 or less, and every development ticket with a labelled article scored 0.302 or
+  more, so 0.25 leaves a margin on both sides and loses none of the correct retrievals (94.1% of answerable
+  development tickets get a labelled article among the two returned; 96.2% on validation, 100% on validation
+  texts not seen in development). Tickets the labels call unanswerable look just like answerable ones to the
+  search (median best similarity 0.635 against 0.644): they ask about real product topics. A higher threshold
+  would drop correct answers without separating them; telling those apart is the job of routing and of the
+  model's own judgement that the passages do not answer the question.
+- **Consequence:** retrieval rejects off-topic text and a few unclear requests; everything else on-topic reaches
+  routing.
+
+## D-011 Routing confidence threshold: 0.90
+
+- **Chosen:** a ticket goes to a person when the classifier's confidence in its intent is below 0.90.
+- **Considered:** 0.80 (the PRD's placeholder), 0.95.
+- **Why:** on development texts held out from training, 91.0% of tickets reach 0.90 and 99.3% of those are right;
+  at 0.80, 92.6% reach it but only 98.1% are right, nearly three times the errors for 1.6 more points of
+  automation. At 0.95 accuracy rises to 100%, but two points fewer tickets reach the threshold (89.0% against
+  91.0%), and 99.3% is already close. Marcus would rather the system said nothing than something wrong. The setting is now called
+  `ROUTING_MIN_CONFIDENCE`, so an old `CONFIDENCE_THRESHOLD` left in a `.env` file cannot override it.
+- **Consequence:** about 10% of answerable tickets with unusual wording go to a person.
+
+## D-012 Data-location questions and billing disputes (resolves OQ-1 and OQ-2)
+
+- **Chosen:** data-location questions are answered automatically when the other rules allow, and every such reply
+  offers written confirmation from a specialist. Billing questions are answered; a ticket that demands a refund,
+  chargeback or credit, or calls itself a dispute, goes to a person, and the commitments guardrail blocks any
+  reply that promises a refund or credit.
+- **Considered:** sending every data-location question to a person, as Daniel asked and PRD 1.0 assumed; sending
+  every billing question to a person.
+- **Why:** the labels mark 21 of the 29 development data-location tickets safe to answer, and the senior agents'
+  reference answers for these tickets answer them from the documentation. Sending all of them to a person would
+  cut the highest reachable first contact resolution from 62.2% to 58.0% (56.2% on validation), below the 60%
+  target. Daniel's concern, that an error becomes a compliance problem, is met by the offer of a specialist's
+  written confirmation and by the grounding check. For billing, identical texts carry both labels (the same
+  "charges for a service I do not believe we use" is labelled safe on some copies and for a person on others),
+  so a dispute cannot be told from its wording; explicit refund or dispute language can.
+- **Consequence:** FR-06 changes in PRD 1.1 (Stage 5 revision log). If Marcus decides otherwise, adding
+  `data_residency` to `ALWAYS_PERSON` in `src/routing.py` restores Daniel's rule.
+
+## D-013 Performance and database tickets: a person when the customer signals an incident
+
+- **Chosen:** answerable performance and database tickets are answered automatically, unless the customer uses
+  words that signal an incident (urgent, outage, production, all our users, lost revenue), in which case a person
+  takes them.
+- **Considered:** sending all of them to a person; following the predicted urgency.
+- **Why:** the labels send these tickets to a person when their urgency is high (15 of the 35 answerable
+  development tickets), but urgency cannot be read from the text (D-008), and the predicted urgency would simply
+  send every performance ticket and no database ticket to a person. Sending all of them would cost about four
+  points of first contact resolution. A customer who says production is down is telling us it is an incident.
+- **Consequence:** some tickets the labels send to a person will be answered (about 15 per 500 in development);
+  the metrics report counts them, and none of them is a must-not-auto-respond ticket.
+
+## D-014 Orchestration, reply assembly and guardrails
+
+- **Chosen:** a LangGraph graph (classify, retrieve, route, generate, validate, send or escalate) processes one
+  ticket at a time and writes every decision to a SQLite decision log, one database per run, exported to JSON
+  Lines. The model returns only facts with their sources, as JSON; code assembles the reply, so citations, the
+  plan note, the data-location offer and the automated-reply label are always present. Guardrails are rules in
+  code (`src/validate.py`), not a second model call. Instructions slipped into a ticket are blocked before the
+  model is called.
+- **Considered:** a plain Python function chain; free-text replies from the model; checking grounding with a second
+  model call ("LLM as judge").
+- **Why:** LangGraph is the orchestration the brief names, and the graph makes the branches (answer, escalate,
+  block) explicit and testable. Assembling the reply in code means the model cannot drop a citation or the label.
+  A second model call per reply would double token use: about 72 replies at roughly 3,000 tokens is more than
+  the free tier's 200,000 tokens a day allows for a 120-ticket run plus a rehearsal. The rule-based grounding
+  check (most content words of each point, and every number in it, must appear in the cited passage) is
+  repeatable and free; human review of a sample measures what it misses (NFR-03).
+- **Consequence:** an unusual but correct paraphrase can be blocked by the grounding check; the metrics report
+  counts blocks by type so this is visible.
+
+## D-015 First contact resolution is counted strictly
+
+- **Chosen:** in the metrics report, a ticket counts as resolved at first contact only if it was answered
+  automatically, its labels say it could be answered automatically, and the reply cites a labelled article.
+  The plain share answered automatically is reported next to it.
+- **Considered:** counting every automatic answer as a resolution.
+- **Why:** an answer to a ticket that needed a person, or an answer from the wrong article, would bring the
+  customer back; counting it would flatter the system. The strict figure is the one that can be defended.
+- **Consequence:** the reported first contact resolution is lower than the share answered automatically.
+
+## D-016 Changes after the first real run (10 validation tickets)
+
+- **What the run showed:** replies were grounded and cited, the decision log reconciled, and intent and retrieval
+  were right on every ticket. One fair paraphrase was blocked by the grounding check ("missing or duplicating
+  records when the collection changes" for the article's "skip or repeat records when items are inserted"),
+  because the check reduced "changes" and "change" to different stems. Some calls took 4 to 7 seconds although
+  Groq reported about 0.3 seconds of work: the API library was silently retrying rate-limited requests, so the
+  waiting counted as processing time.
+- **Changed:** words now match on their first five letters, and a number in a reply is supported when the article
+  has it in digits or in words (the articles write "thirty seconds" and "two hundred"). All 24 points the model
+  produced in the run now pass, and invented numbers still fail. Retries are done by our client, honouring the
+  provider's retry-after hints, and every retry and second waited is counted, so latency without rate-limit waits
+  (NFR-01) is measured honestly. Pacing now allows for each request's full token allowance, and the allowance
+  drops from 1,000 to 700 tokens (answers used 180 to 330). Prompt PR-01 moves to 1.1: keep each point close to
+  the article's wording and write numbers as the article does. A blocked draft is now kept in the decision log
+  so a reviewer can judge the block (withheld if it contained private data).
+- **Kept:** the 0.5 share of supported words. One label looked wrong rather than the system: VAL-0004 (rejected
+  authenticator codes) is labelled for a person with no article, while every similar development ticket is
+  labelled answerable from DOC-AUTH-001 and DOC-AUTH-002; the reply sent was the documented fix.
