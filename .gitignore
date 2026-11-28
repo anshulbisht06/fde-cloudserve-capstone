@@ -4,6 +4,9 @@
 # Generated at runtime (vector store, decision log, caches)
 storage/
 
+# Course pack documents (copied in for reading; not part of the submission)
+course_pack/
+
 # Python
 .venv/
 venv/
