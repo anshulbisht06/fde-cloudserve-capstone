@@ -12,3 +12,4 @@ This log feeds the AI-use declaration in the report. Fill in the last column you
 | 2026-11-27 | Claude (Anthropic) | Filled the factual columns of Stage 1 workbook sections 2, 3 and 5 (figures and their sources) from `docs/discovery/ticket_stats.md`; the judgement columns were left for me | |
 | 2026-11-28 | Claude (Anthropic) | Drafted the five rows of the Stage 1 "Where the accounts disagree" table (claims from the transcripts, figures from `docs/discovery/ticket_stats.md`, and what follows) | |
 | 2026-11-28 | Claude (Anthropic) | Drafted the Stage 1 per-person interview table and the "What nobody said" table from the transcripts and `docs/discovery/ticket_stats.md` | |
+| 2026-11-28 | Claude (Anthropic) | Drafted the "What surprised you" column of Stage 1 section 2, comparing each figure with the interviews and the brief | |
