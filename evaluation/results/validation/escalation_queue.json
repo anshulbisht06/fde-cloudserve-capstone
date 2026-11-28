@@ -1,0 +1,1053 @@
+[
+ {
+  "summary": "Standard customer via chat: \"one of our engineers believes their credentials may have been exposed in breach at another service. What should we be doing right now? please tell what to do.\". Looks like security_incident (1.00), urgency high. Escalated because possible security incidents always go to a person.",
+  "intent": {
+   "label": "security_incident",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "unclear_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "feature_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "billing_query",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "high",
+   "confidence": 0.8621,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.1034
+    },
+    {
+     "label": "low",
+     "confidence": 0.0345
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.5373
+   },
+   {
+    "doc_id": "DOC-SEC-002",
+    "title": "Handling exposed secrets and credential rotation",
+    "score": 0.5366
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "possible security incidents always go to a person",
+  "customer": {
+   "tier": "standard",
+   "channel": "chat",
+   "region": "latin_america",
+   "fluency": "non_fluent"
+  },
+  "received_at": "2026-03-04T07:36:00Z",
+  "ticket_id": "VAL-0048",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via forum: \"We have a problem and need someone to call us urgently.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "security_incident",
+     "confidence": 0.0
+    },
+    {
+     "label": "quota_or_overage",
+     "confidence": 0.0
+    },
+    {
+     "label": "feature_request",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [
+   "urgent"
+  ],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent; the customer signals urgent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "forum",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-03-05T11:24:00Z",
+  "ticket_id": "VAL-0015",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via forum: \"One of our engineers believes their credentials may have been exposed in a breach at another service. What should we be doing right now?\". Looks like security_incident (1.00), urgency high. Escalated because possible security incidents always go to a person.",
+  "intent": {
+   "label": "security_incident",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "database_issue",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "high",
+   "confidence": 0.8621,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.1034
+    },
+    {
+     "label": "low",
+     "confidence": 0.0345
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.6397
+   },
+   {
+    "doc_id": "DOC-SEC-002",
+    "title": "Handling exposed secrets and credential rotation",
+    "score": 0.5845
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "possible security incidents always go to a person",
+  "customer": {
+   "tier": "standard",
+   "channel": "forum",
+   "region": "europe",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-03-06T08:07:00Z",
+  "ticket_id": "VAL-0043",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via docs comment: \"We have found activity in our audit log from an address none of us recognise, going back to yesterday morning. Resources were created that nobody on the team claims. We need help urgently.\". Looks like security_incident (1.00), urgency high. Escalated because possible security incidents always go to a person.",
+  "intent": {
+   "label": "security_incident",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "unclear_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "rollback_request",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "high",
+   "confidence": 0.8621,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.1034
+    },
+    {
+     "label": "low",
+     "confidence": 0.0345
+    }
+   ]
+  },
+  "urgency_cues": [
+   "urgent"
+  ],
+  "articles_found": [
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.6648
+   },
+   {
+    "doc_id": "DOC-SEC-003",
+    "title": "Audit logging and compliance evidence",
+    "score": 0.4683
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent; the customer signals urgent"
+  ],
+  "why_escalated": "possible security incidents always go to a person",
+  "customer": {
+   "tier": "standard",
+   "channel": "docs_comment",
+   "region": "asia_pacific",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-03-06T11:13:00Z",
+  "ticket_id": "VAL-0067",
+  "status": "escalated"
+ },
+ {
+  "summary": "Enterprise customer via chat: \"It would be very useful to set spend caps per project rather than only for the whole organisation. At the moment one team's overspend affects everyone.\". Looks like feature_request (1.00), urgency low. Escalated because feature requests go to a person; no article can promise a feature.",
+  "intent": {
+   "label": "feature_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "configuration_help",
+     "confidence": 0.0
+    },
+    {
+     "label": "quota_or_overage",
+     "confidence": 0.0
+    },
+    {
+     "label": "deployment_failure",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "low",
+   "confidence": 0.4783,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.4783
+    },
+    {
+     "label": "high",
+     "confidence": 0.0435
+    }
+   ]
+  },
+  "urgency_cues": [
+   "everyone"
+  ],
+  "articles_found": [
+   {
+    "doc_id": "DOC-BILL-003",
+    "title": "Usage limits, overage and spend controls",
+    "score": 0.7267
+   },
+   {
+    "doc_id": "DOC-ACCT-002",
+    "title": "Organisation setup and project structure",
+    "score": 0.4448
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent; the customer signals everyone"
+  ],
+  "why_escalated": "feature requests go to a person; no article can promise a feature",
+  "customer": {
+   "tier": "enterprise",
+   "channel": "chat",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-12T04:59:00Z",
+  "ticket_id": "VAL-0032",
+  "status": "escalated"
+ },
+ {
+  "summary": "Business customer via chat: \"We have a problem and need someone to call us urgently.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "security_incident",
+     "confidence": 0.0
+    },
+    {
+     "label": "rate_limit",
+     "confidence": 0.0
+    },
+    {
+     "label": "quota_or_overage",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [
+   "urgent"
+  ],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent; the customer signals urgent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "business",
+   "channel": "chat",
+   "region": "latin_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-17T23:56:00Z",
+  "ticket_id": "VAL-0007",
+  "status": "escalated"
+ },
+ {
+  "summary": "Business customer via email: \"we having found activity in our audit log from address none of us recognise, going back to around 14:00 yesterday. Resources created that nobody on the team claims.\". Looks like security_incident (1.00), urgency high. Escalated because possible security incidents always go to a person.",
+  "intent": {
+   "label": "security_incident",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "authentication_failure",
+     "confidence": 0.0
+    },
+    {
+     "label": "performance_degradation",
+     "confidence": 0.0
+    },
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "high",
+   "confidence": 0.8621,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.1034
+    },
+    {
+     "label": "low",
+     "confidence": 0.0345
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.6779
+   },
+   {
+    "doc_id": "DOC-SEC-003",
+    "title": "Audit logging and compliance evidence",
+    "score": 0.4616
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "possible security incidents always go to a person",
+  "customer": {
+   "tier": "business",
+   "channel": "email",
+   "region": "europe",
+   "fluency": "non_fluent"
+  },
+  "received_at": "2026-04-29T13:07:00Z",
+  "ticket_id": "VAL-0068",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via chat: \"Following up on my previous message. Any update?\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "authentication_failure",
+     "confidence": 0.0
+    },
+    {
+     "label": "rollback_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "account_access",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-DEPLOY-002",
+    "title": "Rolling back a failed release",
+    "score": 0.2874
+   },
+   {
+    "doc_id": "DOC-INT-002",
+    "title": "Third party monitoring and log forwarding",
+    "score": 0.2745
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "chat",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-03-12T18:15:00Z",
+  "ticket_id": "VAL-0002",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via email: \"Are backups replicated outside our primary region? A compliance review has raised this and I need a definite answer.\". Looks like data_residency (1.00), urgency medium. Escalated because a guardrail blocked the reply: a point is not supported by DOC-DATA-003#causes: 33% of its words appear there.",
+  "intent": {
+   "label": "data_residency",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    },
+    {
+     "label": "billing_query",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.5312,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.3438
+    },
+    {
+     "label": "high",
+     "confidence": 0.125
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-DATA-003",
+    "title": "Data residency and regional storage",
+    "score": 0.6788
+   },
+   {
+    "doc_id": "DOC-DATA-002",
+    "title": "Backups, retention and point-in-time restore",
+    "score": 0.3111
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "a guardrail blocked the reply: a point is not supported by DOC-DATA-003#causes: 33% of its words appear there",
+  "customer": {
+   "tier": "standard",
+   "channel": "email",
+   "region": "asia_pacific",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-15T22:31:00Z",
+  "ticket_id": "VAL-0037",
+  "status": "blocked"
+ },
+ {
+  "summary": "Standard customer via docs comment: \"nothing is loading properly today. Can someone look into this? kindly check and revert.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "api_key_issue",
+     "confidence": 0.0
+    },
+    {
+     "label": "data_export",
+     "confidence": 0.0
+    },
+    {
+     "label": "performance_degradation",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "docs_comment",
+   "region": "europe",
+   "fluency": "non_fluent"
+  },
+  "received_at": "2026-04-17T12:48:00Z",
+  "ticket_id": "VAL-0003",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via email: \"I started an export over the weekend and it is still showing as queued. It covers about two million records. Should I cancel and try again?\". Looks like data_export (1.00), urgency medium. Escalated because a guardrail blocked the reply: a point is not supported by DOC-DATA-001#resolution: 40% of its words appear there.",
+  "intent": {
+   "label": "data_export",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    },
+    {
+     "label": "webhook_issue",
+     "confidence": 0.0
+    },
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.5312,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.25
+    },
+    {
+     "label": "high",
+     "confidence": 0.2188
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-DATA-001",
+    "title": "Exporting account data and scheduled extracts",
+    "score": 0.6474
+   },
+   {
+    "doc_id": "DOC-DEPLOY-002",
+    "title": "Rolling back a failed release",
+    "score": 0.4289
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "a guardrail blocked the reply: a point is not supported by DOC-DATA-001#resolution: 40% of its words appear there",
+  "customer": {
+   "tier": "standard",
+   "channel": "email",
+   "region": "europe",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-17T15:16:00Z",
+  "ticket_id": "VAL-0045",
+  "status": "blocked"
+ },
+ {
+  "summary": "Standard customer via docs comment: \"It is not working. Please help.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    },
+    {
+     "label": "data_residency",
+     "confidence": 0.0
+    },
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "docs_comment",
+   "region": "latin_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-04-22T23:01:00Z",
+  "ticket_id": "VAL-0017",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via forum: \"One of our engineers pushed a key to a public repository by mistake. We need to replace it without taking the service down. What is the correct order of operations?\". Looks like api_key_issue (1.00), urgency medium. Escalated because a guardrail blocked the reply: a point is not supported by DOC-SEC-001#resolution: 33% of its words appear there; a point is not supported by DOC-AUTH-004#resolution: 43% of its words appear there; a point is not supported by DOC-SEC-001#notes: 44% of its words appear there.",
+  "intent": {
+   "label": "api_key_issue",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "security_incident",
+     "confidence": 0.0
+    },
+    {
+     "label": "integration_help",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6667,
+   "alternatives": [
+    {
+     "label": "high",
+     "confidence": 0.2381
+    },
+    {
+     "label": "low",
+     "confidence": 0.0952
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-AUTH-004",
+    "title": "API key rotation and scope management",
+    "score": 0.6325
+   },
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.5984
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "a guardrail blocked the reply: a point is not supported by DOC-SEC-001#resolution: 33% of its words appear there; a point is not supported by DOC-AUTH-004#resolution: 43% of its words appear there; a point is not supported by DOC-SEC-001#notes: 44% of its words appear there",
+  "customer": {
+   "tier": "standard",
+   "channel": "forum",
+   "region": "asia_pacific",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-05-03T01:38:00Z",
+  "ticket_id": "VAL-0039",
+  "status": "blocked"
+ },
+ {
+  "summary": "Standard customer via chat: \"It is not working. Please help.\". Looks like unclear_request (1.00), urgency medium. Escalated because the request is unclear, so a person should ask what is needed.",
+  "intent": {
+   "label": "unclear_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "authentication_failure",
+     "confidence": 0.0
+    },
+    {
+     "label": "database_issue",
+     "confidence": 0.0
+    },
+    {
+     "label": "account_access",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.6111,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.2222
+    },
+    {
+     "label": "high",
+     "confidence": 0.1667
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": "none found",
+  "unsure_about": [
+   "urgency is an estimate from the intent",
+   "no article clearly covers this"
+  ],
+  "why_escalated": "the request is unclear, so a person should ask what is needed",
+  "customer": {
+   "tier": "standard",
+   "channel": "chat",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-05-06T17:29:00Z",
+  "ticket_id": "VAL-0035",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via docs comment: \"We need to demonstrate that read access to customer records is logged. I cannot find these events in the audit log.\". Looks like compliance_request (1.00), urgency medium. Escalated because compliance requests always go to a person.",
+  "intent": {
+   "label": "compliance_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "feature_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    },
+    {
+     "label": "api_key_issue",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "medium",
+   "confidence": 0.5172,
+   "alternatives": [
+    {
+     "label": "low",
+     "confidence": 0.3103
+    },
+    {
+     "label": "high",
+     "confidence": 0.1724
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-SEC-003",
+    "title": "Audit logging and compliance evidence",
+    "score": 0.7164
+   },
+   {
+    "doc_id": "DOC-SEC-001",
+    "title": "Responding to a suspected account compromise",
+    "score": 0.5432
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "compliance requests always go to a person",
+  "customer": {
+   "tier": "standard",
+   "channel": "docs_comment",
+   "region": "europe",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-05-10T23:59:00Z",
+  "ticket_id": "VAL-0009",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via email: \"Are staged rollouts on the roadmap? We would like to move traffic gradually rather than all at once.\". Looks like feature_request (1.00), urgency low. Escalated because feature requests go to a person; no article can promise a feature.",
+  "intent": {
+   "label": "feature_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "api_usage_question",
+     "confidence": 0.0
+    },
+    {
+     "label": "rate_limit",
+     "confidence": 0.0
+    },
+    {
+     "label": "deployment_failure",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "low",
+   "confidence": 0.4783,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.4783
+    },
+    {
+     "label": "high",
+     "confidence": 0.0435
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-DEPLOY-002",
+    "title": "Rolling back a failed release",
+    "score": 0.2667
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "feature requests go to a person; no article can promise a feature",
+  "customer": {
+   "tier": "standard",
+   "channel": "email",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-03-20T07:49:00Z",
+  "ticket_id": "VAL-0030",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via chat: \"Could you point me at the right starting place? I have created an account but the console has more in it than I expected.\". Looks like onboarding (1.00), urgency low. Escalated because the model judged the documentation insufficient: The documentation does not address unexpected console content after account creation..",
+  "intent": {
+   "label": "onboarding",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "billing_query",
+     "confidence": 0.0
+    },
+    {
+     "label": "security_incident",
+     "confidence": 0.0
+    },
+    {
+     "label": "authentication_failure",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "low",
+   "confidence": 0.48,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.44
+    },
+    {
+     "label": "high",
+     "confidence": 0.08
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-AUTH-001",
+    "title": "Resolving invalid credential errors on login",
+    "score": 0.318
+   },
+   {
+    "doc_id": "DOC-ACCT-001",
+    "title": "Managing team members, roles and permissions",
+    "score": 0.306
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "the model judged the documentation insufficient: The documentation does not address unexpected console content after account creation.",
+  "customer": {
+   "tier": "standard",
+   "channel": "chat",
+   "region": "north_america",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-05-02T10:12:00Z",
+  "ticket_id": "VAL-0029",
+  "status": "escalated"
+ },
+ {
+  "summary": "Standard customer via email: \"Are staged rollouts on the roadmap? We would like to move traffic gradually rather than all at once.\". Looks like feature_request (1.00), urgency low. Escalated because feature requests go to a person; no article can promise a feature.",
+  "intent": {
+   "label": "feature_request",
+   "confidence": 1.0,
+   "alternatives": [
+    {
+     "label": "onboarding",
+     "confidence": 0.0
+    },
+    {
+     "label": "compliance_request",
+     "confidence": 0.0
+    },
+    {
+     "label": "rate_limit",
+     "confidence": 0.0
+    }
+   ]
+  },
+  "urgency": {
+   "label": "low",
+   "confidence": 0.4783,
+   "alternatives": [
+    {
+     "label": "medium",
+     "confidence": 0.4783
+    },
+    {
+     "label": "high",
+     "confidence": 0.0435
+    }
+   ]
+  },
+  "urgency_cues": [],
+  "articles_found": [
+   {
+    "doc_id": "DOC-DATA-002",
+    "title": "Backups, retention and point-in-time restore",
+    "score": 0.3348
+   },
+   {
+    "doc_id": "DOC-BILL-002",
+    "title": "Changing plans, and how proration is calculated",
+    "score": 0.3309
+   }
+  ],
+  "unsure_about": [
+   "urgency is an estimate from the intent"
+  ],
+  "why_escalated": "feature requests go to a person; no article can promise a feature",
+  "customer": {
+   "tier": "standard",
+   "channel": "email",
+   "region": "asia_pacific",
+   "fluency": "fluent"
+  },
+  "received_at": "2026-05-08T02:27:00Z",
+  "ticket_id": "VAL-0020",
+  "status": "escalated"
+ }
+]
