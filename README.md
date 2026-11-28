@@ -3,8 +3,8 @@
 Capstone project for the Forward Deployed AI Engineering course: an AI-assisted customer-support system for
 CloudServe Solutions, a fictional client.
 
-**Status:** build in progress. Ingest and the knowledge-base search index are working; classification,
-retrieval, routing, generation, validation and the evaluation harness are being added, and this README is
+**Status:** build in progress. Ingest, the knowledge-base search index, classification and retrieval are
+working; routing, generation, validation and the evaluation harness are being added, and this README is
 updated as each one lands.
 
 ## What you need
@@ -84,6 +84,18 @@ The first run downloads the embedding model (about 80 MB, once) and builds the i
 articles change. The script then shows the three closest passages for a few sample questions; try your own
 with `--query "your question"`.
 
+## Measure the classifier and tune retrieval
+
+```bash
+python -m scripts.evaluate_classifier
+python -m scripts.tune_retrieval
+```
+
+The first tests the intent classifier on texts it was not trained on and writes
+`docs/build/classifier_evaluation.md`. The second searches the index for every development ticket, tries
+retrieval thresholds from 0.10 to 0.80 and writes `docs/build/retrieval_tuning.md`, the evidence behind the
+threshold in `docs/decisions.md`. Neither calls the language model.
+
 ## Run the tests
 
 ```bash
@@ -106,11 +118,15 @@ src/                 application code
   ingest.py          tickets from all four channels into one normalised form
   corpus.py          the 29 articles, split into citable passages
   index.py           the search index (embeddings stored in Chroma)
+  classify.py        intent and urgency, with confidence
+  retrieve.py        the articles relevant enough to answer from
 scripts/
   check_model.py     day-one check that the model provider answers
   list_models.py     lists the models your key can use
   show_ingest.py     prints one normalised ticket from each channel
   build_index.py     builds the search index and tries sample questions
+  evaluate_classifier.py  tests the classifier on unseen texts
+  tune_retrieval.py  chooses the retrieval threshold from the development data
   discovery_stats.py Stage 1 figures (writes docs/discovery/ticket_stats.md)
 prompts/             versioned prompt library (build/ and evaluation/)
 tests/               automated tests, run with python -m pytest

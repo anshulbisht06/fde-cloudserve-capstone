@@ -60,6 +60,10 @@ CHROMA_PATH = _path("CHROMA_PATH", "./storage/chroma")
 DATABASE_PATH = _path("DATABASE_PATH", "./storage/decisions.db")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL") or "all-MiniLM-L6-v2"
 RETRIEVAL_TOP_K = int(os.getenv("RETRIEVAL_TOP_K") or 5)
+# Passages less similar than this to the ticket are not relevant enough to answer from. A placeholder until it
+# is chosen from the development data (scripts/tune_retrieval.py); set the variable only to experiment.
+RETRIEVAL_MIN_SIMILARITY = float(os.getenv("RETRIEVAL_MIN_SIMILARITY") or 0.35)
+RETRIEVAL_MAX_ARTICLES = int(os.getenv("RETRIEVAL_MAX_ARTICLES") or 2)
 CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD") or 0.80)
 LOG_LEVEL = os.getenv("LOG_LEVEL") or "INFO"
 
