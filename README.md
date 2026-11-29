@@ -109,6 +109,8 @@ One command processes every ticket in the file, unattended, and writes to the ou
 | `escalation_queue.json` | escalated and blocked tickets, urgent first, then oldest |
 | `decisions.db`, `decisions.jsonl` | the decision log (SQLite, and the same as JSON Lines) |
 
+The final results, with how far to trust each figure, are in `evaluation/RESULTS.md`.
+
 The input can be any ticket file in the same format (a JSON list, or JSON Lines). For a quick check, add
 `--limit 10`. A full run of 80 to 120 tickets takes about 10 to 25 minutes, because calls to the model are paced
 to stay inside Groq's free tier (7,000 tokens a minute); answers are cached in `storage/llm_cache.db`, so
