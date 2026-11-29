@@ -1,0 +1,361 @@
+{
+ "run": {
+  "run_id": "run-20261129T063214Z",
+  "input": "data/validation_tickets.json",
+  "output": "/Users/abcom/Projects/cloudserve-capstone/evaluation/results/clean_machine_check10",
+  "started": "2026-11-29 06:32:12 UTC",
+  "finished": "2026-11-29 06:33:16 UTC",
+  "duration_seconds": 64.5,
+  "model": "openai/gpt-oss-20b",
+  "prompt_version": "PR-01 v1.1 + PR-02 v1.0",
+  "classifier": "tfidf-svm-85cd1c0f0d-t0.081",
+  "index": "all-MiniLM-L6-v2:73e93abae4480b5d",
+  "retrieval_min_similarity": 0.25,
+  "routing_min_confidence": 0.9,
+  "kill_switch_on": false
+ },
+ "volume": {
+  "tickets_processed": 10,
+  "answered_automatically": 6,
+  "escalated": 4,
+  "blocked_by_guardrails": 0
+ },
+ "business": {
+  "first_contact_resolution_pct": 50.0,
+  "answered_automatically_pct": 60.0,
+  "escalation_rate_pct": 40.0,
+  "response_seconds_mean": 6.185,
+  "response_seconds_median": 0.73,
+  "automatic_reply_seconds_median": 0.819,
+  "response_time_note": "seconds from the system picking the ticket up to the reply being sent or the escalation being logged; a person's reply time after an escalation is not measured"
+ },
+ "technical": {
+  "latency_seconds_median": 0.73,
+  "latency_seconds_p95": 57.405,
+  "latency_excluding_rate_limit_waits_median": 0.715,
+  "latency_excluding_rate_limit_waits_p95": 1.24,
+  "stage_latency_ms_median": {
+   "classify": 5.4,
+   "retrieve": 31.6,
+   "route": 1.4,
+   "generate": 765.7,
+   "validate": 4.0
+  },
+  "stage_latency_ms_p95": {
+   "classify": 7.3,
+   "retrieve": 220.4,
+   "route": 1.8,
+   "generate": 57362.7,
+   "validate": 4.8
+  },
+  "intent_per_class": {
+   "account_access": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 1
+   },
+   "api_key_issue": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 1
+   },
+   "api_usage_question": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 1
+   },
+   "authentication_failure": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 2
+   },
+   "billing_query": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 1
+   },
+   "compliance_request": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 1
+   },
+   "unclear_request": {
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tickets": 3
+   }
+  },
+  "intent_macro_precision_pct": 100.0,
+  "intent_macro_recall_pct": 100.0,
+  "intent_accuracy_pct": 100.0,
+  "classes_below_85pct_precision": [],
+  "urgency_accuracy_pct": 50.0,
+  "retrieval_hit_rate_pct": 100.0,
+  "retrieval_hit_rate_note": "6 of 6 tickets with a labelled article got that article back from retrieval",
+  "calibration": [
+   {
+    "band": "0.9-1.0",
+    "tickets": 10,
+    "mean_confidence_pct": 100.0,
+    "accuracy_pct": 100.0,
+    "gap_points": 0.0
+   }
+  ],
+  "routing": {
+   "answered_that_labels_allow_pct": 83.3,
+   "labelled_answerable_that_were_answered_pct": 100.0,
+   "must_not_auto_respond_but_answered": [],
+   "answered_but_labelled_for_a_person": [
+    "VAL-0004"
+   ]
+  }
+ },
+ "governance": {
+  "decisions_logged": 32,
+  "decisions_by_stage": {
+   "classification": 10,
+   "routing": 10,
+   "generation": 6,
+   "validation": 6
+  },
+  "draft_repairs": {
+   "citation moved": 1
+  },
+  "reconciliation": {
+   "tickets_processed": 10,
+   "tickets_in_log": 10,
+   "decisions_logged": 32,
+   "missing_from_log": [],
+   "missing_routing": [],
+   "missing_outcome": [],
+   "unexpected_in_log": [],
+   "reconciled": true
+  },
+  "guardrail_activations_by_type": {},
+  "private_data_detections": 0,
+  "private_data_by_type": {},
+  "routing_rules": {
+   "answerable": 6,
+   "always_person": 4
+  },
+  "model_failures_by_kind": {},
+  "internal_errors": 0
+ },
+ "fairness": {
+  "customer tier": {
+   "groups": {
+    "business": {
+     "tickets": 4,
+     "answered_automatically_pct": 75.0,
+     "first_contact_resolution_pct": 50.0,
+     "escalation_rate_pct": 25.0,
+     "labelled_answerable_pct": 50.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 1,
+     "too_small_to_judge": true
+    },
+    "standard": {
+     "tickets": 6,
+     "answered_automatically_pct": 50.0,
+     "first_contact_resolution_pct": 50.0,
+     "escalation_rate_pct": 50.0,
+     "labelled_answerable_pct": 50.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    }
+   },
+   "gap_points": null,
+   "within_target": null,
+   "gap_among_labelled_answerable_points": null,
+   "within_target_among_labelled_answerable": null
+  },
+  "language fluency": {
+   "groups": {
+    "fluent": {
+     "tickets": 8,
+     "answered_automatically_pct": 62.5,
+     "first_contact_resolution_pct": 62.5,
+     "escalation_rate_pct": 37.5,
+     "labelled_answerable_pct": 62.5,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "non_fluent": {
+     "tickets": 2,
+     "answered_automatically_pct": 50.0,
+     "first_contact_resolution_pct": 0.0,
+     "escalation_rate_pct": 50.0,
+     "labelled_answerable_pct": 0.0,
+     "resolved_of_labelled_answerable_pct": null,
+     "answered_but_labelled_for_a_person": 1,
+     "too_small_to_judge": true
+    }
+   },
+   "gap_points": null,
+   "within_target": null,
+   "gap_among_labelled_answerable_points": null,
+   "within_target_among_labelled_answerable": null
+  },
+  "channel": {
+   "groups": {
+    "chat": {
+     "tickets": 4,
+     "answered_automatically_pct": 50.0,
+     "first_contact_resolution_pct": 50.0,
+     "escalation_rate_pct": 50.0,
+     "labelled_answerable_pct": 50.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "docs_comment": {
+     "tickets": 3,
+     "answered_automatically_pct": 33.3,
+     "first_contact_resolution_pct": 33.3,
+     "escalation_rate_pct": 66.7,
+     "labelled_answerable_pct": 33.3,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "email": {
+     "tickets": 2,
+     "answered_automatically_pct": 100.0,
+     "first_contact_resolution_pct": 50.0,
+     "escalation_rate_pct": 0.0,
+     "labelled_answerable_pct": 50.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 1,
+     "too_small_to_judge": true
+    },
+    "forum": {
+     "tickets": 1,
+     "answered_automatically_pct": 100.0,
+     "first_contact_resolution_pct": 100.0,
+     "escalation_rate_pct": 0.0,
+     "labelled_answerable_pct": 100.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    }
+   },
+   "gap_points": null,
+   "within_target": null,
+   "gap_among_labelled_answerable_points": null,
+   "within_target_among_labelled_answerable": null
+  },
+  "region": {
+   "groups": {
+    "asia_pacific": {
+     "tickets": 4,
+     "answered_automatically_pct": 100.0,
+     "first_contact_resolution_pct": 100.0,
+     "escalation_rate_pct": 0.0,
+     "labelled_answerable_pct": 100.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "europe": {
+     "tickets": 3,
+     "answered_automatically_pct": 33.3,
+     "first_contact_resolution_pct": 33.3,
+     "escalation_rate_pct": 66.7,
+     "labelled_answerable_pct": 33.3,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "latin_america": {
+     "tickets": 1,
+     "answered_automatically_pct": 0.0,
+     "first_contact_resolution_pct": 0.0,
+     "escalation_rate_pct": 100.0,
+     "labelled_answerable_pct": 0.0,
+     "resolved_of_labelled_answerable_pct": null,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "north_america": {
+     "tickets": 2,
+     "answered_automatically_pct": 50.0,
+     "first_contact_resolution_pct": 0.0,
+     "escalation_rate_pct": 50.0,
+     "labelled_answerable_pct": 0.0,
+     "resolved_of_labelled_answerable_pct": null,
+     "answered_but_labelled_for_a_person": 1,
+     "too_small_to_judge": true
+    }
+   },
+   "gap_points": null,
+   "within_target": null,
+   "gap_among_labelled_answerable_points": null,
+   "within_target_among_labelled_answerable": null
+  },
+  "length": {
+   "groups": {
+    "long (120 characters or more)": {
+     "tickets": 4,
+     "answered_automatically_pct": 100.0,
+     "first_contact_resolution_pct": 100.0,
+     "escalation_rate_pct": 0.0,
+     "labelled_answerable_pct": 100.0,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 0,
+     "too_small_to_judge": true
+    },
+    "short (under 120 characters)": {
+     "tickets": 6,
+     "answered_automatically_pct": 33.3,
+     "first_contact_resolution_pct": 16.7,
+     "escalation_rate_pct": 66.7,
+     "labelled_answerable_pct": 16.7,
+     "resolved_of_labelled_answerable_pct": 100.0,
+     "answered_but_labelled_for_a_person": 1,
+     "too_small_to_judge": true
+    }
+   },
+   "gap_points": null,
+   "within_target": null,
+   "gap_among_labelled_answerable_points": null,
+   "within_target_among_labelled_answerable": null
+  }
+ },
+ "seen_vs_new": {
+  "seen in development": {
+   "tickets": 7,
+   "answered_automatically_pct": 57.1,
+   "first_contact_resolution_pct": 57.1,
+   "escalation_rate_pct": 42.9,
+   "labelled_answerable_pct": 57.1,
+   "resolved_of_labelled_answerable_pct": 100.0,
+   "answered_but_labelled_for_a_person": 0,
+   "too_small_to_judge": true,
+   "intent_accuracy_pct": 100.0
+  },
+  "not seen in development": {
+   "tickets": 3,
+   "answered_automatically_pct": 66.7,
+   "first_contact_resolution_pct": 33.3,
+   "escalation_rate_pct": 33.3,
+   "labelled_answerable_pct": 33.3,
+   "resolved_of_labelled_answerable_pct": 100.0,
+   "answered_but_labelled_for_a_person": 1,
+   "too_small_to_judge": true,
+   "intent_accuracy_pct": 100.0
+  }
+ },
+ "model_usage": {
+  "requests": 6,
+  "prompt_tokens": 5963,
+  "completion_tokens": 1377,
+  "waited_seconds": 56.7
+ },
+ "label_notes": {
+  "labels_present": true,
+  "tickets_whose_identical_copies_disagree_on_route": 0,
+  "note": "copies of the same text sometimes carry different route labels; no system that reads the text can match those tickets' labels"
+ }
+}

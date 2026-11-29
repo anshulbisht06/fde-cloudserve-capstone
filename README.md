@@ -17,6 +17,16 @@ decision log and the evaluation harness.
 Supported: macOS (Intel on macOS 13 or newer, and Apple Silicon), Linux and Windows. Every package installs
 from a prebuilt build; nothing is compiled and PyTorch is not needed.
 
+## Get the code
+
+```bash
+git clone https://github.com/anshulbisht06/fde-cloudserve-capstone.git
+cd fde-cloudserve-capstone
+```
+
+The repository is private, so you need access to clone it. Alternatively, unzip the submitted copy and open a
+terminal in its folder. Every command below runs from the project folder.
+
 ## Setup on macOS or Linux
 
 Run these from the project folder:
