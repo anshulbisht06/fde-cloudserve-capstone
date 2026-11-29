@@ -16,13 +16,13 @@ the model for every ticket.
 |---|---|---|---|---|---|
 | First contact resolution | 42% | 60% | **81.2%** closed without a person (65 of 80, the framework's definition); **57.5%** closed and correct by the labels (46 of 80, D-015) | Medium | The labels allow at most 60.0% on this file (48 of 80 labelled answerable); the system answered 47 of those 48 and resolved 46. 18 of the 65 automatic answers went to tickets labelled for a person, so 81.2% overstates; those labels cannot be predicted from the text (D-017), so 57.5% may understate. 95% intervals: 71 to 88% and 47 to 68%. Clean first run, before any tuning on this file: 77.5% and 55.0%. |
 | Mean time to first reply | 8 to 12 hours | Under 5 minutes | Automatic replies: median 0.91 s from pick-up. All tickets: mean 9.2 s, median 0.83 s, including waits for the provider's rate limit (run 1) | Medium | Timed from when the system picks a ticket up, not from when it arrived: in a batch run the arrival times are historical. An escalated ticket's wait for a person is not measured. |
-| Satisfaction proxy | 3.2 / 5 | 4.0 | Pending: rubric scores from the human review (B-19) | None yet | |
+| Satisfaction proxy | 3.2 / 5 | 4.0 | **4.50** (reviewer A) and **4.70** (reviewer B) out of 5, on 50 of the 65 replies sent | Low | From the human review (B-19, below). No reply scored under 3; the two gave the same score on 40 replies and were within one point on all 50. The reviewers judged each reply as its customer would: no customer has rated one, escalated tickets are not scored, and reviewer A built the system. |
 | Escalation rate | 58% | 30% or lower (40% in the PRD, OQ-5) | **18.8%** (15 of 80, none blocked) | Medium | Below the 40% the labels send to a person: the other side of the 18 answers above. 95% interval 12 to 29%. |
 | Classification precision | Not measured | 85% per intent | 100% for every intent on validation (1 to 10 tickets per intent). Development, grouped cross-validation: macro 95.8%, with 3 intents under 85% (account_access 75.9%, database_issue 79.3%, feature_request 80.0%) | Medium | 62 of the 80 validation tickets repeat development text, and the other 18 are close variants. On the never-seen gate file, written in new words, 3 answerable tickets fell below the 0.90 threshold and went to a person. |
-| Hallucination rate | Not measured | 5% or lower | Pending: human review of 50 replies by two people (B-19). Automated check: 3 of 65 drafts failed grounding in run 1 and were blocked; after D-017, none of the 65 replies sent fails it | Low until reviewed | The check matches words, not meaning: VAL-0039's reply passes and still contradicts itself. |
-| Citation accuracy | Not measured | 95% | Pending: same review. Automated: every citation in all 65 replies sent resolves to a passage retrieved for that ticket; one point was moved to the passage that says it | Low until reviewed | A citation that resolves is not yet a citation that supports its sentence; the review checks that. |
+| Hallucination rate | Not measured | 5% or lower | **6.0%** of replies (3 of 50) by both reviewers, the same three: VAL-0019, VAL-0058 and VAL-0060. Automated check: 3 of 65 drafts failed grounding in run 1 and were blocked; after D-017, none of the 65 replies sent fails it | Low | Above the target, but three replies are too few to settle it: the 95% interval is 2.1 to 16.2%, which includes 5%. In each of the three, one numbered point says something its cited passage does not. The automated check passed all three because it matches words, not meaning (VAL-0039's reply also passes and still contradicts itself). |
+| Citation accuracy | Not measured | 95% | **98.6%** of points (219 of 222) supported by the passage they cite, by both reviewers. Automated: every citation in all 65 replies sent resolves to a passage retrieved for that ticket; one point was moved to the passage that says it | Medium | 95% interval 96.1 to 99.5%, above the target. The three points that fail are the ones behind the hallucination rate, one in each of the three replies. |
 | Latency, 95th percentile | Not measured | Under 3 s | **1.03 s** without rate-limit waits (run 1, 80 tickets; median 0.74 s); 1.24 s on the clean checkout (10 tickets). With waits: 56.6 s | High | The waits are the free tier's 8,000 tokens a minute, not the system; a paid tier removes them. The final run's 0.07 s comes from the cache and is not a measurement. |
-| Private data occurrences | Not measured | 0 | **0** in every run (65 replies sent in the final run) | Medium | An automated scan for email addresses, phone numbers, keys and other customers' names; the human review is the manual check. |
+| Private data occurrences | Not measured | 0 | **0** in every run (65 replies sent in the final run) | Medium | An automated scan for email addresses, phone numbers, keys and other customers' names. The human review did not score private data. |
 | Cross-group variation | 10.9 points between tiers | Under 5 points | First contact resolution gaps: tier 24.8, fluency 20.2, region 23.3, channel 17.7, length 8.5 points. Among tickets labelled answerable: tier 9.5, fluency 5.0, region 7.1, channel 15.4, length 5.9 points | Low | Most of each gap comes from how many of a group's tickets the labels call answerable (standard plan 50%, business 70%). Among answerable tickets the system missed 2 (VAL-0029, and VAL-0080, a label error), both standard plan and chat, and one ticket moves a group of 13 to 21 by 5 to 8 points. |
 
 ## Other measures
@@ -36,6 +36,32 @@ the model for every ticket.
 | Failure handling (A11) | No crash | 5 of 5 gate runs passed: never-seen file, provider disconnected, timeout, rate limit, empty retrieval, malformed records inside | High | `docs/build/gate_report.md` |
 | Urgency accuracy | None set | 47.5% | Low | The labels are inconsistent: 67 of the 78 development texts that appear more than once carry different urgencies (D-008). Urgency orders the queue; nothing else depends on it alone. |
 | Cost | Free tier | Run 1: 61 model requests and 77,271 tokens for 80 tickets, about 970 tokens a ticket | High | A 120-ticket run needs about 116,000 tokens, which fits the 200,000 a day only on a day without other runs. |
+
+## Human review (B-19)
+
+Claude drew 50 of the 65 replies sent in the final run at random and laid each one out with its ticket and the
+full text of every passage it cites. Two reviewers scored all 50, each in their own tab: reviewer A, Anshul Singh
+Bisht, who built the system, and reviewer B, Yashika. For each reply they marked whether any claim is not
+supported by the passages, counted the points whose citation does not support them, and scored satisfaction from
+1 to 5 as the customer would. The rubric, both reviewers' scores and notes, and the calculations are in
+`evaluation/human_review/human_review_50.xlsx`.
+
+| Measure | Reviewer A | Reviewer B | Target |
+|---|---|---|---|
+| Replies with a claim the passages do not support | 3 of 50 (6.0%) | 3 of 50 (6.0%) | 5% or lower |
+| Points whose citation does not support them | 3 of 222 (citation accuracy 98.6%) | 3 of 222 (98.6%) | Accuracy 95% or better |
+| Mean satisfaction (1 to 5) | 4.50 | 4.70 | 4.0 or better |
+| Satisfaction scores of 3, 4 and 5 | 5, 15 and 30 | 2, 11 and 37 | |
+
+The two reviewers gave the same verdict on unsupported claims for all 50 replies, so Cohen's kappa is 1.00
+(chance alone would give 88.7% agreement, because almost every reply is a No), and the same satisfaction score
+for 40; on the other 10, reviewer B scored one point higher.
+
+Three cautions. Reviewer A built the system. On VAL-0060 the two reviewers' notes are word for word the same, so
+the two sets of scores may not be fully independent. And on VAL-0019 and VAL-0058 the notes give different
+reasons for the same verdict: reviewer A's say the cited passage does not say what the point says, reviewer B's
+that the point is not needed for this ticket. So the agreement is on verdicts more than on reasons, and with only
+three replies flagged, both the rate and kappa rest on very few cases.
 
 ## Runs
 
@@ -54,4 +80,5 @@ they come from 80 validation tickets, 62 of which repeat development text, score
 themselves inconsistent: identical texts carry different routes and urgencies. The validation file was also
 used once to diagnose and fix the system (D-017), so only the first run is a clean estimate (55.0% strict first
 contact resolution, 77.5% answered automatically). And the measures that need human judgement (unsupported
-claims, citation accuracy and satisfaction) are not in yet.
+claims, citation accuracy and satisfaction) rest on 50 replies scored by two people, one of whom built the
+system, with only three replies flagged.
