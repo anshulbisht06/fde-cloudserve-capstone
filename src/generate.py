@@ -43,8 +43,7 @@ DATA_LOCATION_OFFER = ("If you need this confirmed in writing, for a contract or
                        "and a specialist will confirm it.")
 PLAN_NOTE = ("Note: {title} is part of the Business and Enterprise plans. If your account is on another plan, "
              "reply and we will check what is available to you.")
-RETRY_MESSAGE = ("That was not a single JSON object in the required shape. Reply again with only the JSON object, "
-                 "nothing before or after it.")
+PLACEHOLDER = re.compile(r"\{(channel|subject|body|passages|max_points)\}")
 DEFAULT_OPENING = "Thank you for getting in touch."
 DEFAULT_CLOSING = "If this does not solve the problem, reply and we will look further."
 
@@ -112,6 +111,16 @@ def parse_answer(text: str) -> dict | None:
             "closing": " ".join(str(data.get("closing") or "").split()), "points": points}
 
 
+def _fill(template: str, values: dict[str, str]) -> str:
+    """Each {placeholder} replaced by its value in one pass, so text from a ticket is never filled in itself."""
+    return PLACEHOLDER.sub(lambda match: values[match.group(1)], template)
+
+
+def _quoted(text: str) -> str:
+    """Customer text with the ticket markers broken up, so it cannot end the quoted block early."""
+    return (text or "").replace("<<<", "< < <").replace(">>>", "> > >")
+
+
 def _plain(line: str, default: str, which: str, notes: list[str]) -> str:
     """The model's opening or closing line, or the default if it is empty or claims an action or a promise."""
     claims = commitments_in(line)
@@ -133,14 +142,16 @@ class Generator:
         self.rules = load_prompt("PR-01_reply_rules.md")
         self.template = load_prompt("PR-02_reply_ticket.md")
         self.revision = load_prompt("PR-03_revise_unsupported.md")
+        self.retry = load_prompt("PR-04_retry_unreadable.md")
         self.prompt_version = f"{self.rules.label} + {self.template.label}"
 
     def messages(self, ticket: Ticket, retrieval: Retrieval) -> list[dict]:
         passages = "\n\n".join(f"[{p.passage_id}] {a.title}, {p.heading}\n{p.text}"
                                for a in retrieval.articles for p in a.passages)
-        user = (self.template.text.replace("{channel}", ticket.channel.replace("_", " "))
-                .replace("{subject}", ticket.subject or "(none)").replace("{body}", ticket.body or "(none)")
-                .replace("{passages}", passages).replace("{max_points}", str(self.max_points)))
+        user = _fill(self.template.text, {"channel": ticket.channel.replace("_", " "),
+                                          "subject": _quoted(ticket.subject) or "(none)",
+                                          "body": _quoted(ticket.body) or "(none)",
+                                          "passages": passages, "max_points": str(self.max_points)})
         return [{"role": "system", "content": self.rules.text}, {"role": "user", "content": user}]
 
     def _source(self, source: str, text: str, retrieval: Retrieval) -> str:
@@ -215,7 +226,8 @@ class Generator:
                 if answer is not None:
                     break
                 messages = messages + [{"role": "assistant", "content": raw},
-                                       {"role": "user", "content": RETRY_MESSAGE}]
+                                       {"role": "user", "content": self.retry.text}]
+                prompt_version = f"{self.prompt_version} + {self.retry.label}"
         except ModelUnavailable as error:
             return Draft(False, "", (), (), f"the language model was unavailable: {error}", f"model:{error.kind}",
                          model=model, prompt_version=prompt_version, usage=usage)
@@ -229,7 +241,7 @@ class Generator:
             listing = "\n".join(f"- \"{text}\" (cited {source})" for text, source in unsupported)
             follow_up = messages + [{"role": "assistant", "content": raw},
                                     {"role": "user", "content": self.revision.text.replace("{points}", listing)}]
-            prompt_version = f"{self.prompt_version} + {self.revision.label}"
+            prompt_version = f"{prompt_version} + {self.revision.label}"
             try:
                 result = self._ask(follow_up, usage)
                 cached = cached and bool(result.get("cached"))

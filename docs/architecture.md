@@ -71,11 +71,15 @@ relevant article → intent confidence below 0.90 → answer automatically. Deci
 The model (Groq, `openai/gpt-oss-20b`) gets the rules (PR-01) and the ticket between markers with the passages
 and their IDs (PR-02), and answers in JSON: an opening, points each naming its passage, a closing, or
 `can_answer: false`. Code assembles the reply with each point's source, the plan note (D-009), the
-data-location offer (D-012) and the automated-reply label (D-014). An unreadable answer is retried once; a
-model failure becomes a reason and the ticket is escalated. Before validation (D-017), a point cited to the wrong
+data-location offer (D-012) and the automated-reply label (D-014). An unreadable answer is asked for once more
+(PR-04); a model failure becomes a reason and the ticket is escalated. Before validation (D-017), a point cited to the wrong
 retrieved passage is moved to the one that says it; a point that is still unsupported goes back to the model once
 (PR-03) to be restated in a passage's words or dropped; and an opening or closing line that claims an action
 ("I can confirm...") is replaced by a plain one.
+
+Every prompt the model is sent is a versioned file in `prompts/build/`, registered in `prompts/README.md`;
+the Stage 3 workbook holds the full register and the traceability from requirements to tests. The ticket's
+text is quoted between markers that it cannot close, and the template is filled in one pass.
 
 `src/llm.py` `ModelClient` keeps requests under the free tier (25 a minute, 7,000 tokens a minute), caches
 answers in `storage/llm_cache.db`, turns every error into `ModelUnavailable` with a kind, and pauses calls for a
