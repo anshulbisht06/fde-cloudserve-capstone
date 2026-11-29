@@ -50,7 +50,7 @@ class FakeModelClient:
         self.stats["requests"] += 1
         if self.text_override is not None:
             return {"text": self.text_override, "model": self.model, "usage": {"total_tokens": 10}, "cached": False}
-        user = messages[-1]["content"] if messages[-1]["role"] == "user" else messages[1]["content"]
+        user = messages[1]["content"]  # the ticket and its passages (PR-02), whatever follow-ups came after
         blocks = re.findall(r"^\[([A-Z0-9-]+#\w+)\][^\n]*\n(.*?)(?=\n\n\[|\n\nReply with)", user, re.M | re.S)
         chosen = next(((pid, text) for pid, text in blocks if pid.endswith("#resolution")), blocks[0] if blocks else None)
         if not self.can_answer or chosen is None:

@@ -5,7 +5,7 @@ import pytest
 from src.corpus import load_corpus
 from src.generate import Draft
 from src.retrieve import RetrievedArticle, RetrievedPassage, Retrieval
-from src.validate import CHECKS, injection_signals, validate
+from src.validate import CHECKS, commitments_in, injection_signals, point_support, supports, validate
 
 PID = "DOC-AUTH-004#resolution"
 
@@ -90,7 +90,9 @@ def test_private_data_in_a_reply_is_blocked(corpus, retrieval, leak, kind):
 
 
 @pytest.mark.parametrize("promise", ["We have issued a refund for this month.", "We have fixed the issue.",
-                                     "You will hear back within 24 hours."])
+                                     "You will hear back within 24 hours.",
+                                     "I can confirm the location of the customer's data for you.",
+                                     "We have escalated this to our engineers.", "I'm checking your account now."])
 def test_promises_the_documentation_does_not_make_are_blocked(corpus, retrieval, promise):
     point = faithful_point(corpus)
     result = validate("x", draft([(point, PID)], reply=f"{point} ({PID})\n{promise}"), retrieval, corpus)
@@ -128,3 +130,19 @@ def test_without_a_draft_the_content_checks_are_not_run(corpus, retrieval):
     empty = Draft(False, "", (), (), "declined", None)
     result = validate("x", empty, retrieval, corpus)
     assert not result.passed and result.checks["grounding"] == "not run"
+
+
+def test_the_fixed_lines_the_code_adds_make_no_promise():
+    from src.generate import AUTOMATED_LABEL, DATA_LOCATION_OFFER, DEFAULT_CLOSING, DEFAULT_OPENING, PLAN_NOTE
+    for line in (AUTOMATED_LABEL, DATA_LOCATION_OFFER, DEFAULT_CLOSING, DEFAULT_OPENING,
+                 PLAN_NOTE.format(title="Single sign-on"), "Please let us know so we can investigate further.",
+                 "Confirm the container is listening on the declared port."):
+        assert commitments_in(line) == [], line
+
+
+def test_support_is_measured_the_same_way_everywhere(corpus):
+    passage = corpus.passage(PID)
+    assert supports(passage, faithful_point(corpus))
+    assert point_support(faithful_point(corpus), passage)[0] >= 0.5
+    assert not supports(passage, "Cancel the export and start a new job if it has been queued for a weekend")
+    assert point_support("Keys expire after 45 days", passage)[1] == ["45"]

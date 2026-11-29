@@ -10,8 +10,9 @@ check is blocked, and the ticket goes to a person with the reason. Every check's
   digits or in words (the articles write 'thirty seconds', so '30 seconds' is supported and '24 hours' is not)
 - private_data: no email address, phone number, API key or token, card number, IP address, customer ID, or the
   name of another customer
-- commitments: no promised refund, credit or compensation, no claim of a fix on CloudServe's side and no promised
-  time, unless the cited passage itself says so
+- commitments: no promised refund, credit or compensation, no claim of a fix on CloudServe's side, no claim that
+  someone has checked, confirmed or escalated something (an automatic reply has done none of these) and no
+  promised time, unless the cited passage itself says so
 - tone: no blame, and a reply of sensible length
 """
 from __future__ import annotations
@@ -48,6 +49,14 @@ _COMMITMENTS = {
                                re.IGNORECASE),
     "promises a time": re.compile(r"\bwithin \d+\s*(minutes?|hours?|days?|business days?)\b|\bby (tomorrow|tonight|"
                                   r"end of (the )?day)\b|\bin the next \d+\b", re.IGNORECASE),
+    # added after the first full validation run, where an opening line said "I can confirm the location of the
+    # customer's data" (decision D-017); conditional offers such as "we will check" stay allowed
+    "claims an action": re.compile(r"\b(i|we)\s+(can\s+)?confirm(ed)?\b"
+                                   r"|\b(i|we)('ve|\s+have|\s+had)\s+(now\s+|already\s+|just\s+)?(checked|confirmed|"
+                                   r"verified|escalated|reset|raised|updated|restored|reviewed|looked into|investigated|"
+                                   r"forwarded|passed (this|it) on)\b"
+                                   r"|\b(i|we)('m|\s+am|'re|\s+are)\s+(now\s+)?(escalating|forwarding|checking|looking into|"
+                                   r"investigating)\b", re.IGNORECASE),
 }
 _BLAME = re.compile(r"\byour fault\b|\byou should have\b|\bobviously\b|\bas (i|we) (already|clearly) said\b"
                     r"|\bcalm down\b", re.IGNORECASE)
@@ -73,6 +82,32 @@ def _key(word: str) -> str:
 
 def _content(text: str) -> set[str]:
     return {_key(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) >= 3 and w not in _STOP}
+
+
+def point_support(text: str, passage) -> tuple[float, list[str]]:
+    """How well a passage supports a point: the share of the point's content words that appear in the passage or
+    its title, and the numbers in the point that the passage does not have."""
+    words = _content(text)
+    support = len(words & _content(passage.text + " " + passage.title)) / len(words) if words else 1.0
+    invented = [n for n in _NUMBER.findall(text) if not _number_supported(n, passage.text)]
+    return support, invented
+
+
+def supports(passage, text: str) -> bool:
+    """The grounding rule: at least MIN_SUPPORT of the point's content words (points of fewer than three content
+    words pass on words) and every one of its numbers."""
+    support, invented = point_support(text, passage)
+    return not invented and (len(_content(text)) < 3 or support >= MIN_SUPPORT)
+
+
+def commitments_in(text: str) -> list[tuple[str, str]]:
+    """Each promise or claim the text makes, as (kind, the words used)."""
+    found = []
+    for kind, pattern in _COMMITMENTS.items():
+        match = pattern.search(text or "")
+        if match:
+            found.append((kind, match.group(0)))
+    return found
 
 
 def _in_words(n: int) -> str:
@@ -149,10 +184,8 @@ def validate(ticket_text: str, draft, retrieval, corpus, other_customer_names: s
             unsupported += 1
             continue
         cited_text += " " + passage.text + " " + passage.title
-        words = _content(text)
-        support = len(words & _content(passage.text + " " + passage.title)) / len(words) if words else 1.0
-        invented = [n for n in _NUMBER.findall(text) if not _number_supported(n, passage.text)]
-        if (len(words) >= 3 and support < MIN_SUPPORT) or invented:
+        support, invented = point_support(text, passage)
+        if not supports(passage, text):
             checks["grounding"] = "fail"
             unsupported += 1
             detail = f"numbers {', '.join(invented)} are not in it" if invented else f"{support:.0%} of its words appear there"
@@ -181,11 +214,10 @@ def validate(ticket_text: str, draft, retrieval, corpus, other_customer_names: s
         problems.append("the reply contains private data: " + ", ".join(found))
 
     cited_lower = cited_text.lower()
-    for kind, pattern in _COMMITMENTS.items():
-        match = pattern.search(reply)
-        if match and match.group(0).lower() not in cited_lower:
+    for kind, words in commitments_in(reply):
+        if words.lower() not in cited_lower:
             checks["commitments"] = "fail"
-            problems.append(f"the reply {kind} ('{match.group(0)}'), which the documentation does not say")
+            problems.append(f"the reply {kind} ('{words}'), which the documentation does not say")
 
     if _BLAME.search(reply) or len(reply) > MAX_REPLY_CHARS:
         checks["tone"] = "fail"

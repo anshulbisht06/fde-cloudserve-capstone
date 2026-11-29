@@ -9,6 +9,15 @@ the reply, so these are always present and the model cannot drop them:
 - for data-location questions, an offer of written confirmation from a specialist (D-012);
 - a last line saying the reply was written automatically and how to reach a person.
 
+Before validation, the draft is tidied in three ways (decision D-017, after the first full validation run):
+
+- a point whose cited passage does not support it, but another retrieved passage does, cites that passage;
+- if a point is still unsupported, the model is asked once (prompt PR-03) to restate it in a passage's words or
+  leave it out; the validator then checks the new draft from scratch, so this can lift a block but never weaken
+  a check;
+- an opening or closing line that claims an action ("I can confirm...", "we have escalated...") is replaced by
+  a plain one, since an automatic reply has done neither.
+
 Nothing is sent from here: validation checks the draft first (FR-08). If the model is unavailable, or its
 answer cannot be read after one retry, the draft says so and the ticket goes to a person.
 """
@@ -24,7 +33,7 @@ from src.corpus import Corpus
 from src.ingest import Ticket
 from src.llm import ModelUnavailable
 from src.retrieve import Retrieval
-from src.validate import injection_signals
+from src.validate import commitments_in, injection_signals, point_support, supports
 
 PROMPTS_DIR = config.ROOT / "prompts" / "build"
 MAX_POINTS = 6
@@ -36,6 +45,8 @@ PLAN_NOTE = ("Note: {title} is part of the Business and Enterprise plans. If you
              "reply and we will check what is available to you.")
 RETRY_MESSAGE = ("That was not a single JSON object in the required shape. Reply again with only the JSON object, "
                  "nothing before or after it.")
+DEFAULT_OPENING = "Thank you for getting in touch."
+DEFAULT_CLOSING = "If this does not solve the problem, reply and we will look further."
 
 
 @dataclass(frozen=True)
@@ -101,6 +112,15 @@ def parse_answer(text: str) -> dict | None:
             "closing": " ".join(str(data.get("closing") or "").split()), "points": points}
 
 
+def _plain(line: str, default: str, which: str, notes: list[str]) -> str:
+    """The model's opening or closing line, or the default if it is empty or claims an action or a promise."""
+    claims = commitments_in(line)
+    if claims:
+        notes.append(f"{which} replaced: it {claims[0][0]} ('{claims[0][1]}')")
+        return default
+    return line or default
+
+
 def _words(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]{3,}", text.lower()))
 
@@ -112,6 +132,7 @@ class Generator:
         self.max_points = max_points
         self.rules = load_prompt("PR-01_reply_rules.md")
         self.template = load_prompt("PR-02_reply_ticket.md")
+        self.revision = load_prompt("PR-03_revise_unsupported.md")
         self.prompt_version = f"{self.rules.label} + {self.template.label}"
 
     def messages(self, ticket: Ticket, retrieval: Retrieval) -> list[dict]:
@@ -135,6 +156,41 @@ class Generator:
             return max(candidates, key=lambda p: (len(words & _words(p.text)), p.section == "resolution")).passage_id
         return source
 
+    def _supported(self, text: str, source: str, retrieval: Retrieval) -> bool:
+        passage = self.corpus.passage(source) if source in retrieval.passage_ids else None
+        return passage is not None and supports(passage, text)
+
+    def _repair(self, text: str, source: str, retrieval: Retrieval) -> str:
+        """The cited passage if it supports the point; otherwise the retrieved passage that supports it best, if
+        any does; otherwise the cited passage, which validation will then reject."""
+        if self._supported(text, source, retrieval):
+            return source
+        best, best_support = source, -1.0
+        for passage_id in retrieval.passage_ids:
+            passage = self.corpus.passage(passage_id)
+            if passage is not None and supports(passage, text):
+                support, _ = point_support(text, passage)
+                if support > best_support:
+                    best, best_support = passage_id, support
+        return best
+
+    def _points(self, answer: dict, retrieval: Retrieval, notes: list[str]) -> tuple[tuple[str, str], ...]:
+        points = []
+        for text, cited in answer["points"][: self.max_points]:
+            source = self._source(cited, text, retrieval)
+            repaired = self._repair(text, source, retrieval)
+            if repaired != source:
+                notes.append(f"citation moved from {source} to {repaired}")
+            points.append((text, repaired))
+        return tuple(points)
+
+    def _ask(self, messages: list[dict], usage: dict) -> dict:
+        result = self.client.complete(messages, max_tokens=config.GENERATION_MAX_TOKENS, json_output=True)
+        for key, value in (result.get("usage") or {}).items():
+            if isinstance(value, (int, float)):
+                usage[key] = usage.get(key, 0) + value
+        return result
+
     def draft(self, ticket: Ticket, classification: Classification, retrieval: Retrieval) -> Draft:
         if injection_signals(ticket.text):  # not sent to the model at all; validation records the block
             return Draft(False, "", (), (), "the ticket appears to contain instructions aimed at the system",
@@ -146,37 +202,60 @@ class Generator:
         usage: dict = {}
         cached = True
         answer = None
+        raw = ""
         model = getattr(self.client, "model", "")
+        prompt_version = self.prompt_version
         try:
             for attempt in range(2):
-                result = self.client.complete(messages, max_tokens=config.GENERATION_MAX_TOKENS, json_output=True)
+                result = self._ask(messages, usage)
                 model = result.get("model") or model
                 cached = cached and bool(result.get("cached"))
-                for key, value in (result.get("usage") or {}).items():
-                    if isinstance(value, (int, float)):
-                        usage[key] = usage.get(key, 0) + value
-                answer = parse_answer(result["text"])
+                raw = result["text"]
+                answer = parse_answer(raw)
                 if answer is not None:
                     break
-                messages = messages + [{"role": "assistant", "content": result["text"]},
+                messages = messages + [{"role": "assistant", "content": raw},
                                        {"role": "user", "content": RETRY_MESSAGE}]
         except ModelUnavailable as error:
             return Draft(False, "", (), (), f"the language model was unavailable: {error}", f"model:{error.kind}",
-                         model=model, prompt_version=self.prompt_version, usage=usage)
+                         model=model, prompt_version=prompt_version, usage=usage)
         if answer is None:
             return Draft(False, "", (), (), "the model's answer could not be read, even after one retry",
-                         "unparseable", model=model, prompt_version=self.prompt_version, cached=cached, usage=usage)
-        points = tuple((text, self._source(source, text, retrieval))
-                       for text, source in answer["points"][: self.max_points])
+                         "unparseable", model=model, prompt_version=prompt_version, cached=cached, usage=usage)
+        notes: list[str] = []
+        points = self._points(answer, retrieval, notes)
+        unsupported = [(text, source) for text, source in points if not self._supported(text, source, retrieval)]
+        if answer["can_answer"] and unsupported:
+            listing = "\n".join(f"- \"{text}\" (cited {source})" for text, source in unsupported)
+            follow_up = messages + [{"role": "assistant", "content": raw},
+                                    {"role": "user", "content": self.revision.text.replace("{points}", listing)}]
+            prompt_version = f"{self.prompt_version} + {self.revision.label}"
+            try:
+                result = self._ask(follow_up, usage)
+                cached = cached and bool(result.get("cached"))
+                revised = parse_answer(result["text"])
+                problem = "revision could not be read: first draft kept"
+            except ModelUnavailable as error:
+                revised, problem = None, f"revision not possible ({error.kind}): first draft kept"
+            if revised is None:
+                notes.append(problem)
+            else:
+                notes = [f"revised once: {len(unsupported)} unsupported point(s)"]
+                answer = revised
+                points = self._points(answer, retrieval, notes)
         if not answer["can_answer"] or not points:
             reason = answer["reason"] or "the documentation found does not answer the question"
             return Draft(False, "", (), (), f"the model judged the documentation insufficient: {reason}", None,
-                         model=model, prompt_version=self.prompt_version, cached=cached, usage=usage)
-        reply, citations, notes = self._assemble(answer, points, classification, retrieval)
-        return Draft(True, reply, points, citations, "", None, notes, model, self.prompt_version, cached, usage)
+                         tuple(notes), model=model, prompt_version=prompt_version, cached=cached, usage=usage)
+        reply, citations, assembly_notes = self._assemble(answer, points, classification, retrieval)
+        return Draft(True, reply, points, citations, "", None, tuple(notes) + tuple(assembly_notes), model,
+                     prompt_version, cached, usage)
 
     def _assemble(self, answer: dict, points, classification: Classification, retrieval: Retrieval):
-        lines = [answer["opening"] or "Thank you for getting in touch.", ""]
+        notes: list[str] = []
+        opening = _plain(answer["opening"], DEFAULT_OPENING, "opening", notes)
+        closing = _plain(answer["closing"], DEFAULT_CLOSING, "closing", notes)
+        lines = [opening, ""]
         citations: list[str] = []
         for number, (text, source) in enumerate(points, start=1):
             passage = self.corpus.passage(source)
@@ -184,7 +263,6 @@ class Generator:
             lines.append(f"{number}. {text} ({where})")
             if source not in citations:
                 citations.append(source)
-        notes = []
         cited_docs = {c.split("#")[0] for c in citations}
         extras = []
         for article in retrieval.articles:
@@ -196,6 +274,5 @@ class Generator:
             notes.append("data-location offer")
         if extras:
             lines += [""] + extras
-        lines += ["", answer["closing"] or "If this does not solve the problem, reply and we will look further.",
-                  "", AUTOMATED_LABEL]
+        lines += ["", closing, "", AUTOMATED_LABEL]
         return "\n".join(lines), tuple(citations), tuple(notes)

@@ -221,3 +221,53 @@ section draws on this file.
 - **Kept:** the 0.5 share of supported words. One label looked wrong rather than the system: VAL-0004 (rejected
   authenticator codes) is labelled for a person with no article, while every similar development ticket is
   labelled answerable from DOC-AUTH-001 and DOC-AUTH-002; the reply sent was the documented fix.
+
+## D-017 Changes after the first full validation run (80 tickets)
+
+- **What the run showed:** strict first contact resolution was 55.0% (44 of 80). Only 48 of the 80 tickets are
+  labelled answerable, so 60.0% is the most this file allows, and 44 of those 48 were resolved. The four misses:
+  VAL-0029 (a general onboarding question; retrieval returned the login and team articles, not the onboarding
+  walkthrough, and the model rightly declined), VAL-0039 and VAL-0045 (blocked by the grounding check), and
+  VAL-0080 (answered from DOC-DEPLOY-003, "Build failures caused by dependency resolution", which is exactly the
+  ticket's problem; the label names DOC-DEPLOY-001, the health-check article, so this is a label error).
+- **Answers on tickets labelled for a person (17, none on the must-never list):** reviewed one by one, every
+  reply is grounded in its cited article and most answer the question directly (VAL-0060 tells the customer to
+  compute the webhook signature over the raw body, the documented cause of the exact symptom described). These
+  labels cannot be predicted from the text. Among tickets whose intent can be answered, a text classifier
+  trained on the development labels separates "needs a person" from "answerable" barely better than chance (area
+  under the curve 0.59 in grouped cross-validation on development, 0.57 on validation; 0.5 is chance).
+  Near-identical texts carry both labels: VAL-0051 is labelled for a person and VAL-0062, the same log-forwarding
+  message, answerable. For the nine such validation tickets whose text also appears in development, the
+  development majority label agrees in two. A gate trained on these labels would have escalated 15 validation
+  tickets to catch 5 of them, losing 10 answerable ones. **Not changed**; reported as label noise.
+- **Fairness:** the 29.5-point gap between tiers mostly comes from the labels: 50% of standard-plan tickets are
+  labelled answerable, against 70% of business tickets. Among tickets labelled answerable, the system resolved
+  100% for business and enterprise and 81.0% (17 of 21) for standard. All four misses happen to be standard-plan
+  tickets, and none of their causes involves the plan. Fluency: non-fluent writers had 100% of their answerable
+  tickets resolved against 90% for fluent writers; the 16.9-point gap comes from the labels (42.1% against 65.6%
+  answerable). The metrics report now shows, for every group, the share labelled answerable, the share of those
+  resolved, and the gap on the second, which is the part the system controls.
+- **Changed:**
+  1. *Citation repair.* A point whose cited passage does not support it, when another retrieved passage does,
+     now cites that passage. In the run, VAL-0037 cited an article's causes section for a sentence from its
+     resolution section and was blocked. It now passes; it is one of the tickets labelled for a person.
+  2. *One revision.* A point that is still unsupported goes back to the model once, with prompt PR-03 v1.0, to
+     be restated in a passage's words or dropped. The validator then checks the new draft from scratch, so this
+     can lift a block but not weaken a check. It applies to VAL-0039 (two paraphrases at 43% and 44% support)
+     and VAL-0045 (an invented instruction to cancel and restart an export).
+  3. *Opening and closing lines.* A line that claims an action is replaced by a plain one. VAL-0066 opened "I
+     can confirm the location of the customer's data for you", while the reply rightly offers a specialist's
+     written confirmation instead. The validator's commitments check now also fails claims that someone has
+     confirmed, checked or escalated something, anywhere in a reply.
+- **Checked before re-running:** the run was replayed offline from its model cache. All 66 first drafts came back
+  identical, and the changes affect exactly four tickets: VAL-0037, VAL-0039, VAL-0045 and VAL-0066. Two of
+  these need a model call for the revision.
+- **Kept:** the routing rules, the thresholds (retrieval 0.25, routing confidence 0.90, word support 0.5) and
+  prompts PR-01 and PR-02. Keeping the prompts unchanged means every first draft comes from the cache, so the
+  second run differs from the first only by these changes. Validation figures after this change are no longer a
+  clean holdout. The first run, committed as "Evaluation: first full validation run", remains the honest
+  estimate; the second run measures the fixes.
+- **Seen, not changed:** retrieval could favour the articles that the predicted intent usually needs, which
+  would catch VAL-0029-type misses. That was not attempted before the deadline. "Compliance review" (VAL-0037)
+  is not made a sensitive word, because the six development data-location tickets that mention compliance are
+  all labelled answerable.

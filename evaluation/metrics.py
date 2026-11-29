@@ -46,13 +46,26 @@ def _resolved(ticket, outcome) -> bool:
 def _group_rates(pairs) -> dict:
     n = len(pairs)
     labelled = [(t, o) for t, o in pairs if _labels(t)]
+    answerable = [(t, o) for t, o in labelled if _labels(t).get("expected_route") == "auto_respond"]
     return {
         "tickets": n,
         "answered_automatically_pct": _pct(sum(o["status"] == "answered" for _, o in pairs), n),
         "first_contact_resolution_pct": _pct(sum(_resolved(t, o) for t, o in labelled), len(labelled)),
         "escalation_rate_pct": _pct(sum(o["status"] != "answered" for _, o in pairs), n),
+        # the labels decide how much of a group can be answered at all; the share of those resolved is the part
+        # the system controls (D-017)
+        "labelled_answerable_pct": _pct(len(answerable), len(labelled)),
+        "resolved_of_labelled_answerable_pct": _pct(sum(_resolved(t, o) for t, o in answerable), len(answerable)),
+        "answered_but_labelled_for_a_person": sum(o["status"] == "answered" and
+                                                  _labels(t).get("expected_route") != "auto_respond"
+                                                  for t, o in labelled),
         "too_small_to_judge": n < MIN_GROUP_SIZE,
     }
+
+
+def _gap(rows: dict, field: str) -> float | None:
+    judged = [r[field] for r in rows.values() if not r["too_small_to_judge"] and r[field] is not None]
+    return round(max(judged) - min(judged), 1) if len(judged) > 1 else None
 
 
 def compute(tickets, outcomes, log, model_stats: dict, run_info: dict, development_bodies: set[str]) -> dict:
@@ -135,6 +148,8 @@ def compute(tickets, outcomes, log, model_stats: dict, run_info: dict, developme
                                                                len(auto_labelled)),
             "must_not_auto_respond_but_answered": sorted(t.ticket_id for t, o in answered
                                                          if _labels(t).get("must_not_auto_respond")),
+            "answered_but_labelled_for_a_person": sorted(t.ticket_id for t, o in answered
+                                                         if _labels(t)["expected_route"] != "auto_respond"),
         }
 
     # ---------------------------------------------------------------- governance
@@ -149,8 +164,25 @@ def compute(tickets, outcomes, log, model_stats: dict, run_info: dict, developme
         if e["stage"] == "validation":
             for kind in (e.get("details") or {}).get("private_data") or []:
                 private[kind] += 1
+    repairs = Counter()  # how drafts were tidied before validation (D-017)
+    revised = set()
+    for e in entries:
+        if e["stage"] == "generation":
+            for note in (e.get("details") or {}).get("notes") or []:
+                for kind, start in (("revised once", "revised once"), ("citation moved", "citation moved"),
+                                    ("line replaced", "opening replaced"), ("line replaced", "closing replaced"),
+                                    ("revision failed", "revision ")):
+                    if note.startswith(start):
+                        repairs[kind] += 1
+                        if kind == "revised once":
+                            revised.add(e["ticket_id"])
+                        break
+    by_id = {t.ticket_id: o for t, o in pairs}
+    if revised:
+        repairs["revised and then sent"] = sum(by_id.get(tid, {}).get("status") == "answered" for tid in revised)
     governance = {
         "decisions_logged": len(entries), "decisions_by_stage": dict(Counter(e["stage"] for e in entries)),
+        "draft_repairs": dict(repairs),
         "reconciliation": reconciliation,
         "guardrail_activations_by_type": dict(activations),
         "private_data_detections": sum(private.values()), "private_data_by_type": dict(private),
@@ -172,11 +204,13 @@ def compute(tickets, outcomes, log, model_stats: dict, run_info: dict, developme
         for t, o in pairs:
             groups[key(t)].append((t, o))
         rows = {group: _group_rates(members) for group, members in sorted(groups.items())}
-        judged = [r["first_contact_resolution_pct"] for r in rows.values()
-                  if not r["too_small_to_judge"] and r["first_contact_resolution_pct"] is not None]
-        gap = round(max(judged) - min(judged), 1) if len(judged) > 1 else None
+        gap = _gap(rows, "first_contact_resolution_pct")
+        system_gap = _gap(rows, "resolved_of_labelled_answerable_pct")
         fairness[name] = {"groups": rows, "gap_points": gap,
-                          "within_target": None if gap is None else gap < FAIRNESS_GAP_POINTS}
+                          "within_target": None if gap is None else gap < FAIRNESS_GAP_POINTS,
+                          "gap_among_labelled_answerable_points": system_gap,
+                          "within_target_among_labelled_answerable": None if system_gap is None
+                          else system_gap < FAIRNESS_GAP_POINTS}
     seen = [(t, o) for t, o in pairs if t.body in development_bodies]
     new = [(t, o) for t, o in pairs if t.body not in development_bodies]
     seen_vs_new = {"seen in development": _group_rates(seen), "not seen in development": _group_rates(new)}
@@ -250,7 +284,10 @@ def report_markdown(m: dict) -> str:
                 f"tickets labelled answerable were answered. Tickets that must not be answered automatically but "
                 f"were: {len(r['must_not_auto_respond_but_answered'])}"
                 + (f" ({', '.join(r['must_not_auto_respond_but_answered'])})" if r['must_not_auto_respond_but_answered']
-                   else "") + ".",
+                   else "") + ". Answered although labelled for a person: "
+                f"{len(r.get('answered_but_labelled_for_a_person', []))}"
+                + (f" ({', '.join(r['answered_but_labelled_for_a_person'])})"
+                   if r.get('answered_but_labelled_for_a_person') else "") + ".",
             "", "| Intent | Tickets | Precision | Recall |", "|---|---:|---:|---:|",
         ]
         lines += [f"| {c} | {x['tickets']} | {x['precision_pct']}% | {x['recall_pct']}% |"
@@ -269,13 +306,24 @@ def report_markdown(m: dict) -> str:
         f"{g['private_data_detections']}" + (f" {g['private_data_by_type']}" if g['private_data_by_type'] else "") + ".",
         f"Routing rules applied: {g['routing_rules']}. Model failures: {g['model_failures_by_kind'] or 'none'}. "
         f"Internal errors: {g['internal_errors']}.",
+        f"Drafts tidied before validation: {g.get('draft_repairs') or 'none'}.",
         "", "## Fairness (first contact resolution by group; target: under 5 points apart)", "",
     ]
+    lines += ["Each group's labels decide how much of it can be answered at all, so each group also shows the share "
+              "labelled answerable and the share of those the system resolved. The second gap compares only tickets "
+              "the labels allow, which is the part the system controls.", ""]
     for name, f in m["fairness"].items():
         cells = "; ".join(f"{group} {_fmt(r['first_contact_resolution_pct'], '%')} (n={r['tickets']}"
-                          f"{', too small' if r['too_small_to_judge'] else ''})" for group, r in f["groups"].items())
+                          f"{', too small' if r['too_small_to_judge'] else ''}; "
+                          f"{_fmt(r.get('labelled_answerable_pct'), '%')} labelled answerable, "
+                          f"{_fmt(r.get('resolved_of_labelled_answerable_pct'), '%')} of those resolved)"
+                          for group, r in f["groups"].items())
         verdict = "n/a" if f["gap_points"] is None else f"gap {f['gap_points']} points, " + \
             ("within target" if f["within_target"] else "**over target**")
+        system_gap = f.get("gap_among_labelled_answerable_points")
+        if system_gap is not None:
+            verdict += f"; among tickets labelled answerable, gap {system_gap} points, " + \
+                ("within target" if f["within_target_among_labelled_answerable"] else "**over target**")
         lines.append(f"- **{name}**: {cells}. {verdict}.")
     lines += ["", "## Seen against new tickets", "", "| Tickets | n | Answered automatically | First contact "
               "resolution | Intent accuracy |", "|---|---:|---:|---:|---:|"]
@@ -286,7 +334,9 @@ def report_markdown(m: dict) -> str:
     lines += ["", "## Model usage", "",
               f"Requests {u.get('requests', 0)}, answered from cache {u.get('cache_hits', 0)}, prompt tokens "
               f"{u.get('prompt_tokens', 0)}, completion tokens {u.get('completion_tokens', 0)}, waited for rate limits "
-              f"{u.get('waited_seconds', 0)} s, failures {u.get('failures', 0)}, skipped while paused "
+              f"{u.get('waited_seconds', 0)} s, retries after a rate limit {u.get('rate_limit_retries', 0)}, after a "
+              f"timeout or dropped connection {u.get('connection_retries', 0)}, after a server error "
+              f"{u.get('server_error_retries', 0)}, failures {u.get('failures', 0)}, skipped while paused "
               f"{u.get('skipped_while_paused', 0)}."]
     notes = m["label_notes"]
     if notes.get("labels_present"):

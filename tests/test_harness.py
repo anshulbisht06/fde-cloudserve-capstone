@@ -73,7 +73,11 @@ def test_metrics_report_has_every_required_figure(validation_run):             #
             "latency_seconds_p95"} <= set(figures["technical"])
     assert {"decisions_logged", "guardrail_activations_by_type", "private_data_detections"} <= \
         set(figures["governance"])
-    assert "## Fairness" in (folder / "metrics_report.md").read_text()
+    report = (folder / "metrics_report.md").read_text()
+    assert "## Fairness" in report and "labelled answerable" in report and "Answered although labelled" in report
+    tier = figures["fairness"]["customer tier"]
+    assert "gap_among_labelled_answerable_points" in tier
+    assert all("resolved_of_labelled_answerable_pct" in row for row in tier["groups"].values())
 
 
 def test_escalations_carry_a_summary_and_are_queued_urgent_first(validation_run):  # FR-09, FR-16
@@ -181,3 +185,18 @@ def test_a_blocked_draft_is_kept_in_the_log_for_review(tmp_path):              #
         assert figures["governance"]["guardrail_activations_by_type"].get("grounding") == 1
     else:
         assert not validation
+
+
+def test_the_never_seen_gate_file_passes_the_gate_checks(tmp_path):               # B-11, A9, A11
+    from scripts.gate_summary import check_run, never_seen
+    run(tmp_path, config.DATA_DIR / "gate" / "never_seen_tickets.jsonl", name="1_never_seen")
+    checks, metrics = check_run(tmp_path / "1_never_seen", never_seen)
+    assert metrics["volume"]["tickets_processed"] == 22
+    assert all(ok for _, ok in checks), [text for text, ok in checks if not ok]
+
+
+def test_a_disconnected_run_passes_the_gate_checks(tmp_path):                      # B-11, A11
+    from scripts.gate_summary import check_run, provider_disconnected
+    run(tmp_path, config.DATA_DIR / "gate" / "never_seen_tickets.jsonl", name="2", model=FailingModelClient())
+    checks, _ = check_run(tmp_path / "2", provider_disconnected)
+    assert all(ok for _, ok in checks), [text for text, ok in checks if not ok]

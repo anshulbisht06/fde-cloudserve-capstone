@@ -72,7 +72,10 @@ The model (Groq, `openai/gpt-oss-20b`) gets the rules (PR-01) and the ticket bet
 and their IDs (PR-02), and answers in JSON: an opening, points each naming its passage, a closing, or
 `can_answer: false`. Code assembles the reply with each point's source, the plan note (D-009), the
 data-location offer (D-012) and the automated-reply label (D-014). An unreadable answer is retried once; a
-model failure becomes a reason and the ticket is escalated.
+model failure becomes a reason and the ticket is escalated. Before validation (D-017), a point cited to the wrong
+retrieved passage is moved to the one that says it; a point that is still unsupported goes back to the model once
+(PR-03) to be restated in a passage's words or dropped; and an opening or closing line that claims an action
+("I can confirm...") is replaced by a plain one.
 
 `src/llm.py` `ModelClient` keeps requests under the free tier (25 a minute, 7,000 tokens a minute), caches
 answers in `storage/llm_cache.db`, turns every error into `ModelUnavailable` with a kind, and pauses calls for a
@@ -81,7 +84,8 @@ minute after three failures in a row so an outage cannot stall the run.
 ## Validation (`src/validate.py`) — FR-08
 
 Six checks on every draft: injection, citations (A6), grounding, private data, commitments and tone. Any
-failure blocks the reply and the ticket goes to a person with the reason. All results are logged.
+failure blocks the reply and the ticket goes to a person with the reason. All results are logged. The checks run
+on the final draft, after any revision, so a revision can lift a block but never weaken a check.
 
 ## Pipeline and decision log (`src/pipeline.py`, `src/decision_log.py`) — FR-10, FR-13
 
@@ -97,4 +101,10 @@ and the run continues. The log reconciles exactly with the tickets processed.
 `responses.jsonl`, `escalation_queue.json`, `decisions.db` and `decisions.jsonl`, `metrics.json` and
 `metrics_report.md`: volume, business, technical and governance figures, fairness by tier, fluency, channel,
 region and length, tickets seen against not seen in development, and model usage. First contact resolution is
-counted strictly (D-015).
+counted strictly (D-015). Each fairness group also shows the share of its tickets labelled answerable and the
+share of those resolved, because the labels alone decide how much of a group can be answered (D-017).
+
+The gate (B-11): `bash scripts/run_gate.sh` runs `data/gate/never_seen_tickets.jsonl` (22 records written for
+the gate, including malformed ones) once normally and then with the provider disconnected, too slow and
+rate-limited, and with retrieval finding nothing; `scripts/gate_summary.py` checks each run and writes
+`docs/build/gate_report.md`.

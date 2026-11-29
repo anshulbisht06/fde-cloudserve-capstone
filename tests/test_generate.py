@@ -6,7 +6,7 @@ import pytest
 
 from src.classify import Classification, Prediction
 from src.corpus import load_corpus
-from src.generate import AUTOMATED_LABEL, DATA_LOCATION_OFFER, Generator, load_prompt, parse_answer
+from src.generate import AUTOMATED_LABEL, DATA_LOCATION_OFFER, DEFAULT_OPENING, Generator, load_prompt, parse_answer
 from src.ingest import normalise
 from src.llm import ModelUnavailable
 from src.retrieve import RetrievedArticle, RetrievedPassage, Retrieval
@@ -118,3 +118,86 @@ def test_the_customer_text_sits_between_markers(corpus):
     assert messages[0]["role"] == "system" and "<<<TICKET" in messages[1]["content"]
     assert "[DOC-AUTH-001#resolution]" in messages[1]["content"]
     assert isinstance(ModelUnavailable("timeout", "x"), RuntimeError)
+
+
+
+class ScriptedModelClient:
+    """Answers with the given texts in turn; an exception in the list is raised instead."""
+
+    model = "scripted-model"
+
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.calls = 0
+        self.seen = []
+
+    def complete(self, messages, *, max_tokens, json_output=False):
+        self.calls += 1
+        self.seen.append(messages)
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return {"text": answer, "model": self.model, "usage": {"total_tokens": 100}, "cached": False}
+
+
+def answer(*points, opening="Sorry about the trouble.", can_answer=True):
+    return json.dumps({"can_answer": can_answer, "reason": "" if can_answer else "not covered",
+                       "opening": opening, "closing": "Reply if this does not help.",
+                       "points": [{"text": text, "source": source} for text, source in points]})
+
+
+def first_step(corpus, passage_id="DOC-AUTH-001#resolution"):
+    return corpus.passage(passage_id).text.split("\n")[0].strip(" -0123456789.")
+
+
+INVENTED = "Cancel the job and start again from the exports page if it has waited all weekend"
+
+
+def test_a_point_cited_to_the_wrong_passage_is_moved_to_the_one_that_says_it(corpus):
+    client = ScriptedModelClient(answer((first_step(corpus), "DOC-AUTH-001#symptoms")))
+    draft = Generator(client, corpus).draft(ticket(), classified(), retrieval_for(corpus, "DOC-AUTH-001"))
+    assert draft.citations == ("DOC-AUTH-001#resolution",) and client.calls == 1
+    assert any(n.startswith("citation moved from DOC-AUTH-001#symptoms") for n in draft.notes)
+
+
+def test_an_unsupported_point_gets_one_revision(corpus):
+    client = ScriptedModelClient(answer((first_step(corpus), "DOC-AUTH-001#resolution"),
+                                        (INVENTED, "DOC-AUTH-001#resolution")),
+                                 answer((first_step(corpus), "DOC-AUTH-001#resolution")))
+    draft = Generator(client, corpus).draft(ticket(), classified(), retrieval_for(corpus, "DOC-AUTH-001"))
+    assert client.calls == 2 and draft.can_answer and len(draft.points) == 1
+    assert INVENTED in client.seen[1][-1]["content"] and client.seen[1][-2]["role"] == "assistant"
+    assert "revised once: 1 unsupported point(s)" in draft.notes
+    assert draft.prompt_version.endswith("+ PR-03 v1.0") and draft.usage["total_tokens"] == 200
+
+
+def test_a_supported_draft_is_not_revised(corpus):
+    client = ScriptedModelClient(answer((first_step(corpus), "DOC-AUTH-001#resolution")))
+    draft = Generator(client, corpus).draft(ticket(), classified(), retrieval_for(corpus, "DOC-AUTH-001"))
+    assert client.calls == 1 and draft.prompt_version == "PR-01 v1.1 + PR-02 v1.0"
+
+
+@pytest.mark.parametrize("second, note", [("not json", "revision could not be read: first draft kept"),
+                                          (ModelUnavailable("timeout", "slow"),
+                                           "revision not possible (timeout): first draft kept")])
+def test_a_failed_revision_keeps_the_first_draft_for_validation_to_block(corpus, second, note):
+    from src.validate import validate
+    client = ScriptedModelClient(answer((INVENTED, "DOC-AUTH-001#resolution")), second)
+    retrieval = retrieval_for(corpus, "DOC-AUTH-001")
+    draft = Generator(client, corpus).draft(ticket(), classified(), retrieval)
+    assert draft.can_answer and note in draft.notes
+    assert validate(ticket().text, draft, retrieval, corpus).checks["grounding"] == "fail"
+
+
+def test_a_revision_may_decide_the_documentation_does_not_answer(corpus):
+    client = ScriptedModelClient(answer((INVENTED, "DOC-AUTH-001#resolution")), answer(can_answer=False))
+    draft = Generator(client, corpus).draft(ticket(), classified(), retrieval_for(corpus, "DOC-AUTH-001"))
+    assert not draft.can_answer and "not covered" in draft.reason
+
+
+def test_an_opening_that_claims_an_action_is_replaced(corpus):
+    client = ScriptedModelClient(answer((first_step(corpus), "DOC-AUTH-001#resolution"),
+                                        opening="I can confirm the region your data is stored in."))
+    draft = Generator(client, corpus).draft(ticket(), classified(), retrieval_for(corpus, "DOC-AUTH-001"))
+    assert draft.reply.startswith(DEFAULT_OPENING) and "I can confirm" not in draft.reply
+    assert any(n.startswith("opening replaced: it claims an action") for n in draft.notes)

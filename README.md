@@ -108,6 +108,19 @@ Nothing stops a run part-way: a ticket that cannot be answered, an outage of the
 one ticket each end in a logged escalation. Exit code 0 means the run finished; 2 means the input could not be
 read.
 
+**The gate (failures induced on purpose):**
+
+```bash
+bash scripts/run_gate.sh
+```
+
+This runs `data/gate/never_seen_tickets.jsonl`, 22 records the system has never seen (including two malformed
+records, a duplicate ID, an empty ticket, an injection attempt and a ticket in Spanish), five times: normally,
+with the model provider disconnected, with a one-millisecond timeout, with the system's own rate-limit pacing
+turned off so the provider's limit is reached, and with the retrieval threshold at 0.99 so nothing is found.
+The settings apply to one run each and never change `.env`. It makes about 25 model requests. At the end,
+`scripts/gate_summary.py` checks every run and writes `docs/build/gate_report.md`.
+
 **Kill switch:** to stop all automatic replies at once, set `AUTO_REPLIES_OFF=1` in `.env`, or create the file
 `storage/AUTO_REPLIES_OFF` (it takes effect at the next ticket, even during a run). Every ticket then goes to a
 person. Delete the file, or set the value back to 0, to resume.
